@@ -1,6 +1,6 @@
 package network.client.outputs;
 
-import network.client.messages.NetworkRequest;
+import network.messages.NetworkRequest;
 
 public interface ClientOutput {
 

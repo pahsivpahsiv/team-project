@@ -1,4 +1,4 @@
-package network.client.messages;
+package network.messages;
 
 /**
  * This program's version of InputData (and OutputData).

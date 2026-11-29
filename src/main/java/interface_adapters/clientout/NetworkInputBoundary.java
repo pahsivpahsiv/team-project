@@ -1,7 +1,7 @@
 package interface_adapters.clientout;
 
-import network.client.messages.ClientMessage;
-import network.client.messages.message_types.MessageType;
+import network.messages.ClientMessage;
+import network.messages.message_types.MessageType;
 
 /**
  * Technically, this class should be in the network package, but I'm going to leave it here for now.

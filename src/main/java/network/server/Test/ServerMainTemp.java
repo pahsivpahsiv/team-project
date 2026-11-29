@@ -1,15 +1,14 @@
 package network.server.Test;
 
 import interface_adapters.ControllerInterface;
-import network.client.messages.message_types.MessageType;
+import network.messages.message_types.MessageType;
 import network.server.GameQueue;
 import network.server.ServerConnector;
-import network.shared.GameProcessor;
 
 import java.io.IOException;
 import java.util.HashMap;
 
-import static network.client.messages.message_types.MessageType.TEST_MESSAGE;
+import static network.messages.message_types.MessageType.TEST_MESSAGE;
 
 /**
  * For testing only. Has yet to be used.

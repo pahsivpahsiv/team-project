@@ -1,9 +1,9 @@
 package network.server;
 
 import interface_adapters.ControllerInterface;
-import network.client.messages.NetworkRequest;
-import network.client.messages.NetworkRequestDecoder;
-import network.client.messages.message_types.MessageType;
+import network.messages.NetworkRequest;
+import network.messages.NetworkRequestDecoder;
+import network.messages.message_types.MessageType;
 import network.shared.GameProcessor;
 import network.shared.MessageDestination;
 import tools.jackson.databind.ObjectMapper;

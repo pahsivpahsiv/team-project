@@ -1,4 +1,4 @@
-package network.client.messages;
+package network.messages;
 
 import tools.jackson.databind.ObjectMapper;
 

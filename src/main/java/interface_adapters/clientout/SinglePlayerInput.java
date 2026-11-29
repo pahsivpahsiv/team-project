@@ -1,8 +1,7 @@
 package interface_adapters.clientout;
 
-import network.client.messages.ClientMessage;
-import network.client.messages.NetworkRequest;
-import network.client.messages.message_types.MessageType;
+import network.messages.ClientMessage;
+import network.messages.message_types.MessageType;
 
 public class SinglePlayerInput implements NetworkInputBoundary {
     private final SinglePlayerQueue target;

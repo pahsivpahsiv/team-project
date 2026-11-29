@@ -1,6 +1,6 @@
-package network.client.messages;
+package network.messages;
 
-import network.client.messages.message_types.MessageType;
+import network.messages.message_types.MessageType;
 import tools.jackson.databind.JsonNode;
 
 import java.util.concurrent.Delayed;

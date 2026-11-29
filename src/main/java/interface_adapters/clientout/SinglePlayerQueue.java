@@ -1,7 +1,7 @@
 package interface_adapters.clientout;
 
 import interface_adapters.ControllerInterface;
-import network.client.messages.message_types.MessageType;
+import network.messages.message_types.MessageType;
 import network.shared.GameProcessor;
 
 import java.util.HashMap;

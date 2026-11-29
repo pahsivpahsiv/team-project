@@ -1,6 +1,6 @@
 package interface_adapters;
 
-import network.client.messages.ClientMessage;
+import network.messages.ClientMessage;
 
 /**
  * Interface for all server-side controllers. Used by network layer to store the controllers.

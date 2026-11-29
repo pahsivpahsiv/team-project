@@ -1,7 +1,7 @@
 package network.client.outputs;
 
 
-import network.client.messages.NetworkRequest;
+import network.messages.NetworkRequest;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;

@@ -1,8 +1,8 @@
 package network.server.Test;
 
 import interface_adapters.clientout.NetworkInputBoundary;
-import network.client.messages.ClientMessage;
-import network.client.messages.message_types.MessageType;
+import network.messages.ClientMessage;
+import network.messages.message_types.MessageType;
 import network.client.outputs.ClientOutput;
 import network.client.outputs.ClientRequestComposer;
 import network.client.outputs.ClientSocketBroadcaster;

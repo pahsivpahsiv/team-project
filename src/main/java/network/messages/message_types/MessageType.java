@@ -1,6 +1,6 @@
-package network.client.messages.message_types;
+package network.messages.message_types;
 
-import network.client.messages.ClientMessage;
+import network.messages.ClientMessage;
 import network.server.Test.TestMessage;
 
 /**
@@ -8,11 +8,10 @@ import network.server.Test.TestMessage;
  * Currently only contains information for server-bound requests.
  */
 public enum MessageType{
-    SET_FOUND(SetFoundMessage.class),
+    SET_Check(SetCheckMessage.class),
     NO_SETS(NoSetsMessage.class),
-    //EXIT_GAME,
-    //CONNECTION_FOUND,
     START_GAME(StartGameMessage.class),
+    MEOW_FACTS(MeowFactsMessage.class),
     TEST_MESSAGE(TestMessage.class);
 
     private final Class<? extends ClientMessage> type;

@@ -1,7 +1,7 @@
 package network.server.Test;
 
 import interface_adapters.ControllerInterface;
-import network.client.messages.ClientMessage;
+import network.messages.ClientMessage;
 
 public class TestController implements ControllerInterface {
     @Override

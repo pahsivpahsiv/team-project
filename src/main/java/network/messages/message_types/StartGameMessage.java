@@ -1,6 +1,6 @@
-package network.client.messages.message_types;
+package network.messages.message_types;
 
-import network.client.messages.ClientMessage;
+import network.messages.ClientMessage;
 
 public record StartGameMessage(
         int gameMode,

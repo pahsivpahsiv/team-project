@@ -1,4 +1,4 @@
-package network.client.messages;
+package network.messages;
 
 /**
  * Builds NetworkRequest objects.
