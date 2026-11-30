@@ -3,6 +3,7 @@ package UnitTest;
 
 import entity.CardStuff;
 import entity.GameState;
+import entity.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.pause_game.PauseGameInteractor;
@@ -21,7 +22,8 @@ class PauseGameInteractorTest {
     void setUp() {
         gameState = new GameState(
                 new CardStuff(),
-                GameState.GameMode.SET
+                GameState.GameMode.SET,
+                new Player[]{new Player("TestPlayer", 1)}
         );
 
         presenter = new TestPresenter();
