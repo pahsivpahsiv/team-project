@@ -2,6 +2,9 @@ package app.scene_builders;
 
 import javax.swing.*;
 
+/**
+ * Responsible for loading various scenes and starting the application window
+ */
 public class SceneLoader {
     public static JFrame activeApplication;
     public static JPanel activeMainPanel;
@@ -11,6 +14,10 @@ public class SceneLoader {
         activeApplication = builder.getApplication();
     }
 
+    /**
+     * Enters a scene via its builder, unloading the current active scene and overwriting activeMainPanel
+     * @param builder The scene to enter
+     */
     public static void EnterScene(ISceneBuilder builder) {
         if(activeMainPanel != null)
             activeApplication.remove(activeMainPanel);

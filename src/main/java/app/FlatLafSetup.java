@@ -4,6 +4,10 @@ import com.formdev.flatlaf.themes.FlatMacDarkLaf;
 import com.formdev.flatlaf.themes.FlatMacLightLaf;
 import com.jthemedetecor.OsThemeDetector;
 
+/**
+ * Sets up FlatLaf
+ */
+// TODO: Do more with this
 public class FlatLafSetup {
     public static void init(){
         final OsThemeDetector detector = OsThemeDetector.getDetector();

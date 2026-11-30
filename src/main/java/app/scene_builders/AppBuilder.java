@@ -6,6 +6,10 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.Map;
 
+/**
+ * The primary builder for the application, scenes implementing ISceneBuilder
+ * are built INTO this builder's JFrame holder
+ */
 public class AppBuilder implements IAppBuilder {
     private JFrame application = null;
     @Override
@@ -41,13 +45,19 @@ public class AppBuilder implements IAppBuilder {
     }
 
 
+    /**
+     * Starts the game and loads the game scene
+     */
     public void startGame(){
         System.out.println("Started game!");
         GameBuilder gameBuilder = new GameBuilder(this);
+        // TODO: probably move this to a different class // use case
         SceneLoader.EnterScene(gameBuilder);
     }
 
-
+    /**
+     * Exits the game oh no!
+     */
     public void exitGame(){
         System.out.println("Ended game!");
         application.dispose();

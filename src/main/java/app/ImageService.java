@@ -24,9 +24,11 @@ public class ImageService {
      * @param collection The collection folder to check. "default" returns built-in images,
      *                   this is used by the default override of this method as well
      * @param index The index within the collection of set images
+     * @param fillColor The color with which to shade this image's fill section
+     * @param strokeColor The color with which to shade this image's ßtroke section
      * @return
      */
-    public static SVGDocument getCardImage(String collection, int index) {
+    public static SVGDocument getCardImage(String collection, int index, Color fillColor, Color strokeColor) {
         URL url = null;
         System.out.println(collection);
         if(collection.equals(DEFAULT_IMAGE_SUBDIRECTORY)) {
@@ -58,13 +60,12 @@ public class ImageService {
             return null;
         }
         try {
-            SVGShader.DynamicPaint baseFill = new SVGShader.DynamicPaint(new Color(70, 130, 180));
-            SVGShader.DynamicPaint borderShade = new SVGShader.DynamicPaint(new Color(40, 80, 120));
+            SVGShader.DynamicPaint baseFill = new SVGShader.DynamicPaint(new Color(255, 255, 255));
+            SVGShader.DynamicPaint borderShade = new SVGShader.DynamicPaint(new Color(255, 255, 255));
             SVGShader.ColorOverrideProcessor processor = new SVGShader.ColorOverrideProcessor(baseFill, borderShade);
 
-            Color newThemeColor = new Color(220, 80, 60);
-            baseFill.setPaint(newThemeColor);
-            borderShade.setShade(newThemeColor, 0.65f);
+            baseFill.setPaint(fillColor);
+            borderShade.setPaint(strokeColor);
 
             SVGLoader loader = new SVGLoader();
 
@@ -79,15 +80,12 @@ public class ImageService {
         // TODO: allow non-SVG images to work too
     }
 
-    public static SVGDocument getCardImage(int index) {
-        return getCardImage(DEFAULT_IMAGE_SUBDIRECTORY, index);
-    }
+    // Overrides
 
-//    public static void colorSVGDocument(SVGDocument svg, Color color) {
-//        svg.viewBox().
-//    }
-//
-//    public static void shadeSVGDocument(SVGDocument svg, Color color) {
-//
-//    }
+    public static SVGDocument getCardImage(int index) {
+        return getCardImage(DEFAULT_IMAGE_SUBDIRECTORY, index, Color.white, Color.black);
+    }
+    public static SVGDocument getCardImage(int index, Color fillColor, Color strokeColor) {
+        return getCardImage(DEFAULT_IMAGE_SUBDIRECTORY, index, fillColor, strokeColor);
+    }
 }

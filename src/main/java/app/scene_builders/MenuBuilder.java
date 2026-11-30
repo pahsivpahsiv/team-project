@@ -10,6 +10,9 @@ import java.awt.*;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Scene Builder for the main menu that populates buttons and settings.
+ */
 public class MenuBuilder implements ISceneBuilder {
     private final AppBuilder parent;
     @Override
@@ -51,9 +54,11 @@ public class MenuBuilder implements ISceneBuilder {
         screenRegions.get(3).setLayout(new FlowLayout(FlowLayout.LEFT)); // TODO: Replace "3" with a static final var
         buttonGroup.graft(screenRegions.get(3), MGHelpers.construct(new MGButtonGroup.Params(), p ->
         {
+            // TODO: ensure these have a consistent order, for some reason it's random!
             p.buttons = new HashMap<>(Map.of(
                     "Start Game", MGHelpers.asAction(parent::startGame),
-                    "Exit", MGHelpers.asAction(parent::exitGame)
+                    "Exit", MGHelpers.asAction(parent::exitGame),
+                    "Settings", MGHelpers.asAction(null) // TODO: add settings
             ));
 
             p.axis = BoxLayout.Y_AXIS;

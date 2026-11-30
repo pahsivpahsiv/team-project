@@ -43,7 +43,7 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
 
         UIPartition cardPartition = new UIPartition(card, UIPartitionConstants.get3x3(), UIPartition.ImageType.SVG);
         ((SVGPanel)cardPartition.map.get(CENTER.getCode())).setDocument( // TODO: avoid this cast
-            ImageService.getCardImage(3) // TODO: input the actual image
+            ImageService.getCardImage(3, Color.red, Color.red) // TODO: input the actual image and color
         );
         ((SVGPanel)cardPartition.map.get(CENTER.getCode())).color = Color.RED;
         ((SVGPanel)cardPartition.map.get(CENTER.getCode())).renderingHints =

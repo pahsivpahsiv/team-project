@@ -11,6 +11,9 @@ import javax.swing.plaf.basic.BasicBorders;
 import java.awt.*;
 import java.util.Map;
 
+/**
+ * Scene Builder for the game and Set board.
+ */
 public class GameBuilder implements ISceneBuilder {
 
     private final AppBuilder parent;
@@ -54,6 +57,16 @@ public class GameBuilder implements ISceneBuilder {
         return this;
     }
 
+    public GameBuilder addPlayerInfo() {
+        // TODO: implement
+        return this;
+    }
+
+    public GameBuilder addTimer() {
+        // TODO: implement
+        return this;
+    }
+
     @Override
     public JPanel build() {
         return mainPanel;
@@ -64,6 +77,8 @@ public class GameBuilder implements ISceneBuilder {
         return this
                 .addScreenRegions()
                 .addCardArea()
+                .addPlayerInfo()
+                .addTimer()
                 .build();
     }
 }

@@ -29,6 +29,7 @@ public class SVGShader {
             this.paint = paint;
         }
 
+        // TODO: make this shade them like actual set icons, with hatching and such
         public void setShade(Color baseColor, float factor) {
             int r = Math.min(255, Math.max(0, Math.round(baseColor.getRed() * factor)));
             int g = Math.min(255, Math.max(0, Math.round(baseColor.getGreen() * factor)));
@@ -66,7 +67,7 @@ public class SVGShader {
                 root.document().registerNamedElement(fillUid, fillPaint);
                 root.document().registerNamedElement(strokeUid, strokePaint);
 
-                //
+                // I have no idea don't ask me
                 root.setAttribute("fill", "url(#" + fillUid + ")");
 
                 if (root.attribute("stroke") != null && !"none".equals(root.attribute("stroke"))) {
