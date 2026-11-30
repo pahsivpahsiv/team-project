@@ -8,7 +8,7 @@ import network.server.Test.TestMessage;
  * Currently only contains information for server-bound requests.
  */
 public enum MessageType{
-    SET_Check(SetCheckMessage.class),
+    SET_CHECK(SetCheckMessage.class),
     NO_SETS(NoSetsMessage.class),
     START_GAME(StartGameMessage.class),
     MEOW_FACTS(MeowFactsMessage.class),
