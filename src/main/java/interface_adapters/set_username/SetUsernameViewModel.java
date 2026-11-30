@@ -1,5 +1,5 @@
 
-package interface_adapter;
+package interface_adapters.set_username;
 
 import java.util.ArrayList;
 import java.util.List;
