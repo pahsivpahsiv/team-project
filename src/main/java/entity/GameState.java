@@ -80,4 +80,9 @@ public class GameState {
     public Player getPlayer(int id) {
         return this.players.get(id);
     }
+
+    //Returns every player in this game, in no particular order.
+    public ArrayList<Player> getPlayers() {
+        return new ArrayList<>(this.players.values());
+    }
 }
