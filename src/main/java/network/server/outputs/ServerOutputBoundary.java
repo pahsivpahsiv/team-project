@@ -1,8 +1,12 @@
 package network.server.outputs;
 
+import network.messages.ClientMessage;
+import network.messages.message_types.MessageType;
+
 /**
  * Called by Server-side Presenters. Do we even need this?
  * TODO: Figure out what we need.
  */
 public interface ServerOutputBoundary {
+    void present(MessageType type, ClientMessage message);
 }

@@ -2,6 +2,8 @@ package network.client.outputs;
 
 import network.messages.NetworkRequest;
 
+import java.io.IOException;
+
 public interface ClientOutput {
 
     /**
@@ -10,4 +12,5 @@ public interface ClientOutput {
      * @return true if the message was sent successfully, false otherwise
      */
     boolean send(NetworkRequest message);
+    void close() throws IOException;
 }

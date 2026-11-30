@@ -24,16 +24,16 @@ import java.util.concurrent.DelayQueue;
  *
  */
 public class GameQueue implements GameProcessor, MessageDestination {
-    private DelayQueue<NetworkRequest> queue;
+    private final DelayQueue<NetworkRequest> queue;
     private final ObjectMapper mapper;
-    private HashMap<MessageType, ControllerInterface> controllerMap;
+    private final HashMap<MessageType, ControllerInterface> controllerMap;
     private final NetworkRequestDecoder decoder;
 
     public GameQueue(HashMap<MessageType, ControllerInterface> controllerMap) {
         this.controllerMap = controllerMap;
         this.mapper = new ObjectMapper();
         this.decoder = new NetworkRequestDecoder();
-        this.queue = new DelayQueue<NetworkRequest>();
+        this.queue = new DelayQueue<>();
     }
 
     /**

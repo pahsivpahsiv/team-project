@@ -2,6 +2,7 @@ package network.client.outputs;
 
 
 import network.messages.NetworkRequest;
+import network.shared.SocketBroadcaster;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -13,22 +14,8 @@ import java.net.Socket;
  * Also, I think I want to mimic the structure of SocketReceiver.
  * Where both the Server and Client extend the same mostly feature-complete class.
  */
-public class ClientSocketBroadcaster implements ClientOutput{
-
-    private final Socket socket; // may not need to store
-    private final PrintWriter out;
-    private final ObjectMapper mapper;
-
+public class ClientSocketBroadcaster extends SocketBroadcaster implements ClientOutput{
     public ClientSocketBroadcaster(Socket socket) throws IOException {
-        this.socket = socket;
-        OutputStream outputStream = socket.getOutputStream();
-        out = new PrintWriter(outputStream);
-        mapper = new ObjectMapper();
-    }
-
-    @Override
-    public boolean send(NetworkRequest message){
-        out.println(mapper.writeValueAsString(message));
-        return !out.checkError();
+        super(socket);
     }
 }
