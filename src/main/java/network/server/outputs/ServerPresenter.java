@@ -11,6 +11,7 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Point of entry to Server Outputs.
@@ -19,7 +20,7 @@ import java.util.List;
  * TODO: Implement this class.
  */
 public class ServerPresenter implements ServerOutputBoundary {
-    private final HashMap<Integer,ServerSocketBroadcaster> playerList;
+    private final Map<Integer,ServerSocketBroadcaster> playerList;
     private final ObjectMapper mapper;
     public ServerPresenter() {
         this.playerList = new HashMap<>();

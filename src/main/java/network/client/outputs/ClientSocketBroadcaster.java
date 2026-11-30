@@ -10,9 +10,7 @@ import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.net.Socket;
 /**
- * TODO: Check this works as intended. May need to update.
- * Also, I think I want to mimic the structure of SocketReceiver.
- * Where both the Server and Client extend the same mostly feature-complete class.
+ * Client-side broadcaster. Sends messages over the network. Needs to be given a socket.
  */
 public class ClientSocketBroadcaster extends SocketBroadcaster implements ClientOutput{
     public ClientSocketBroadcaster(Socket socket) throws IOException {

@@ -12,6 +12,7 @@ public enum MessageType{
     NO_SETS(NoSetsMessage.class),
     START_GAME(StartGameMessage.class),
     MEOW_FACTS(MeowFactsMessage.class),
+    PLAYER_CONNECTED(PlayerConnectedMessage.class),
     TEST_MESSAGE(TestMessage.class);
 
     private final Class<? extends ClientMessage> type;
