@@ -34,9 +34,10 @@ public class MenuBuilder implements ISceneBuilder {
         }, UIPartition.ImageType.Default);
         screenRegions = partition.map;
 
-        for (int i : screenRegions.keySet()){
-            screenRegions.get(i).setBorder(BorderFactory.createDashedBorder(new RadialGradientPaint(0, 0, 1, new float[] { 0, 1 }, new Color[]{ Color.GRAY, Color.GRAY })));
-        }
+        // Debug for loop that allows us to display borders
+//        for (int i : screenRegions.keySet()){
+//            screenRegions.get(i).setBorder(BorderFactory.createDashedBorder(new RadialGradientPaint(0, 0, 1, new float[] { 0, 1 }, new Color[]{ Color.GRAY, Color.GRAY })));
+//        }
 
         return this;
     }
@@ -61,14 +62,6 @@ public class MenuBuilder implements ISceneBuilder {
         return this;
     }
 
-    public MenuBuilder addTestCard(){
-        MGSetCard setCard = new MGSetCard();
-        setCard.graft(screenRegions.get(0), new MGSetCard.Params());
-
-        return this;
-    }
-
-
     @Override
     public JPanel build() {
         return mainPanel;
@@ -79,7 +72,6 @@ public class MenuBuilder implements ISceneBuilder {
         return this
                 .addScreenRegions()
                 .addControlFlow()
-                .addTestCard()
                 .build();
     }
 }

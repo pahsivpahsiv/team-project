@@ -1,7 +1,6 @@
 package app.scene_builders;
 
 import javax.swing.*;
-import java.lang.reflect.Type; // I swear I'm not using reflection okay no reflection here nope no sir not me
 
 public class SceneLoader {
     public static JFrame activeApplication;

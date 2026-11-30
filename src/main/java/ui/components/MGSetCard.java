@@ -4,6 +4,9 @@ import app.ImageService;
 import ui.IMenuGrafter;
 import ui.SVGPanel;
 import ui.layout.UIPartition;
+import ui.layout.UIPartitionConstants;
+
+import static ui.layout.UIPartitionConstants.*;
 
 import javax.swing.*;
 import javax.swing.border.BevelBorder;
@@ -14,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.Map;
 
 public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
     public static class Params {
@@ -37,18 +41,21 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
         JPanel card = new JPanel();
         card.setBorder(new BevelBorder(BevelBorder.LOWERED, Color.GRAY, Color.WHITE));
 
-        UIPartition cardPartition = new UIPartition(card, new int[][]{
-                { 0, 1, 2 },
-                { 3, 4, 5 },
-                { 6, 7, 8 }
-        }, UIPartition.ImageType.SVG);
-//        cardPartition.map.get(4).setBackground(Color.BLUE);
-
-//        for (int i : new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8}) {
-            ((SVGPanel)cardPartition.map.get(4)).setDocument( // TODO: avoid this cast
-                ImageService.getCardImage(3)
-            );
-//        }
+        UIPartition cardPartition = new UIPartition(card, UIPartitionConstants.get3x3(), UIPartition.ImageType.SVG);
+        ((SVGPanel)cardPartition.map.get(CENTER.getCode())).setDocument( // TODO: avoid this cast
+            ImageService.getCardImage(3) // TODO: input the actual image
+        );
+        ((SVGPanel)cardPartition.map.get(CENTER.getCode())).color = Color.RED;
+        ((SVGPanel)cardPartition.map.get(CENTER.getCode())).renderingHints =
+                new RenderingHints(new HashMap<>(Map.of(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON,
+                RenderingHints.KEY_STROKE_CONTROL,
+                RenderingHints.VALUE_STROKE_DEFAULT,
+                        RenderingHints.KEY_DITHERING,
+                        RenderingHints.VALUE_DITHER_ENABLE)));
+        cardPartition.map.get(CENTER.getCode()).revalidate();
+        cardPartition.map.get(CENTER.getCode()).repaint();
 
         parent.add(card, constraints);
     }

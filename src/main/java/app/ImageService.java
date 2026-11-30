@@ -1,12 +1,15 @@
 package app;
 
 import javax.imageio.ImageIO;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import com.github.weisj.jsvg.SVGDocument;
+import com.github.weisj.jsvg.parser.LoaderContext;
 import com.github.weisj.jsvg.parser.SVGLoader;
 import com.github.weisj.jsvg.view.ViewBox;
+import ui.SVGShader;
 
 import java.net.URL;
 import java.util.Objects;
@@ -31,7 +34,7 @@ public class ImageService {
             try {
                 url = classloader.getResource("images/" + index + ".svg");
             } catch (NullPointerException e) {
-                System.out.println("Set component index was out of range or images directory does not exist");
+                System.out.println("Set component index was out of range or in-built images directory does not exist");
                 throw new RuntimeException(e);
             } catch (Exception e) {
                 System.out.println("Unknown exception caught");
@@ -39,25 +42,52 @@ public class ImageService {
             }
         }
         else {
-            FileHelper.getUploadDir();
-            // TODO: fill in with custom image directory logic
+            try {
+                url = FileHelper.getUploadDir().toUri().toURL();
+            } catch (NullPointerException e) {
+                System.out.println("Set component index was out of range or custom images directory does not exist");
+                throw new RuntimeException(e);
+            } catch (Exception e) {
+                System.out.println("Unknown exception caught");
+                throw new RuntimeException(e);
+            }
         }
         if(url == null) {
-            System.out.println("WARNING: you attempted to access " + collection + " but custom images " +
-                    "are unsupported");
+            System.out.println("WARNING: you attempted to access " + collection + " but images were either not found " +
+                    "by the provided name " + index + ".svg or the directory does not exist.");
             return null;
         }
         try {
+            SVGShader.DynamicPaint baseFill = new SVGShader.DynamicPaint(new Color(70, 130, 180));
+            SVGShader.DynamicPaint borderShade = new SVGShader.DynamicPaint(new Color(40, 80, 120));
+            SVGShader.ColorOverrideProcessor processor = new SVGShader.ColorOverrideProcessor(baseFill, borderShade);
+
+            Color newThemeColor = new Color(220, 80, 60);
+            baseFill.setPaint(newThemeColor);
+            borderShade.setShade(newThemeColor, 0.65f);
+
             SVGLoader loader = new SVGLoader();
-            return loader.load(Objects.requireNonNull(url, "SVG file not found"));
-        } catch (Exception e) { // TODO: fix this too
+
+            return loader.load(
+                    Objects.requireNonNull(url, "SVG file not found"),
+                    LoaderContext.builder().preProcessor(processor).build());
+        } catch (Exception e) { // TODO: catch more potential exceptions
             System.out.println("Could not read image from " + collection + " index " + index);
             throw new RuntimeException(e);
         }
+
+        // TODO: allow non-SVG images to work too
     }
 
     public static SVGDocument getCardImage(int index) {
         return getCardImage(DEFAULT_IMAGE_SUBDIRECTORY, index);
     }
 
+//    public static void colorSVGDocument(SVGDocument svg, Color color) {
+//        svg.viewBox().
+//    }
+//
+//    public static void shadeSVGDocument(SVGDocument svg, Color color) {
+//
+//    }
 }
