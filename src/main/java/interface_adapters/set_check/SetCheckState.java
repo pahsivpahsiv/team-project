@@ -7,8 +7,8 @@ public class SetCheckState {
     private int playerId;
     private String username = "";
     private int score;
-    private int newCards;
-    private int field;
+    private ArrayList<Integer> newCards;
+    private ArrayList<Integer> field;
     private String errorMessage;
 
     public int getPlayerId() {
@@ -27,7 +27,7 @@ public class SetCheckState {
         this.score = score;
     }
 
-    public int getNewCards() {
+    public ArrayList<Integer> getNewCards() {
         return newCards;
     }
 
@@ -43,7 +43,7 @@ public class SetCheckState {
         this.errorMessage = errorMessage;
     }
 
-    public int getField() {
+    public ArrayList<Integer> getField() {
         return field;
     }
 
