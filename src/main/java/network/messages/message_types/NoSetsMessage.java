@@ -3,5 +3,8 @@ package network.messages.message_types;
 
 import network.messages.ClientMessage;
 
-public record NoSetsMessage() implements ClientMessage {}
-// not sure what data we need to send, frankly
+import java.util.ArrayList;
+
+public record NoSetsMessage(ArrayList<Integer> fieldPositions,
+                            ArrayList<Integer> newCards,
+                            String errorMessage) implements ClientMessage {}
