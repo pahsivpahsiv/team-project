@@ -43,18 +43,21 @@ public class ClientConnector {
                 new SocketConnector(host, port)
         );
         try {
+            System.out.println("(ClientConnector) Connecting to host.");
             socket = future.get();
+            System.out.println("(ClientConnector) Connection successful.");
         } finally {
             executor.shutdown();
         }
     }
 
     /**
-     * Remember to send PlayerConnected over the network.
+     * Fetches the broadcaster.
      * @return
      * @throws IOException
      */
     public ClientSocketBroadcaster getBroadCaster() throws IOException{
+        System.out.println("(ClientConnector) Fetching broadcaster.");
         return new ClientSocketBroadcaster(socket);
     }
 
@@ -65,6 +68,7 @@ public class ClientConnector {
      * @throws IOException
      */
     public ClientSocketReceiver getReceiver(ClientEntryPoint destination) throws IOException {
+        System.out.println("(ClientConnector) Fetching receiver.");
         return new ClientSocketReceiver(socket, destination);
     }
 }

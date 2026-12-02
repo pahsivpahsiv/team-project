@@ -16,8 +16,6 @@ import java.util.Map;
 /**
  * Point of entry to Server Outputs.
  * Should be called by Server-side Presenters.
- * TODO: Figure out what this class even needs.
- * TODO: Implement this class.
  */
 public class ServerPresenter implements ServerOutputBoundary {
     private final Map<Integer,ServerSocketBroadcaster> playerList;
@@ -29,6 +27,7 @@ public class ServerPresenter implements ServerOutputBoundary {
 
     /**
      * Adds a player's connection.
+     * IF THIS METHOD NEEDS TO BE ACCESSED ON A SEPARATE THREAD, A CONCURRENCY MAP IS NEEDED.
      * @param playerId
      * @param socket
      * @return 0 means success, -1 means key already exists
@@ -40,6 +39,7 @@ public class ServerPresenter implements ServerOutputBoundary {
             // TODO: Handle the case where key already exists?
         } else {
             playerList.put(playerId, new ServerSocketBroadcaster(socket));
+            System.out.println("(Server Presenter) Player added. ID: " + playerId);
             return 0;
         }
     }
@@ -56,6 +56,7 @@ public class ServerPresenter implements ServerOutputBoundary {
     }
     private void broadcast(NetworkRequest request){
         for (ServerSocketBroadcaster broadcaster : playerList.values()) {
+            System.out.println("(Server Presenter) Broadcasting to player: " + broadcaster.toString());
             broadcaster.send(request);
         }
     }

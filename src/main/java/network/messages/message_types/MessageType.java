@@ -13,7 +13,8 @@ public enum MessageType{
     START_GAME(StartGameMessage.class),
     MEOW_FACTS(MeowFactsMessage.class),
     PLAYER_CONNECTED(PlayerConnectedMessage.class),
-    TEST_MESSAGE(TestMessage.class);
+    TEST_MESSAGE(TestMessage.class),
+    TEST_RETURN_MESSAGE(TestMessage.class);
 
     private final Class<? extends ClientMessage> type;
 
