@@ -18,14 +18,14 @@ public class SetCheckServerController implements ControllerInterface {
     }
     /**
      * Executes the Set Check Use Case.
+     *
      * @param input contains chosen cards to check and
-     * @param playerId id of the player that found the cards.
      */
     @Override
-    public void execute(ClientMessage input, int playerId) {
+    public void execute(ClientMessage input) {
         if (input.getClass().equals(SetCheckMessage.class)) {
             SetCheckMessage message = (SetCheckMessage) input;
-            SetCheckInputData cards = new SetCheckInputData(message.cardIds(), playerId);
+            SetCheckInputData cards = new SetCheckInputData(message.cardIds(), message.playerId());
             interactor.execute(cards);
         }
     }
