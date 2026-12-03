@@ -1,11 +1,11 @@
 
 package UnitTest;
 
-import use_case.SetUsername.SetUsernameInputData;
-import use_case.SetUsername.SetUsernameInteractor;
-import use_case.SetUsername.SetUsernameOutputBoundary;
-import use_case.SetUsername.SetUsernameOutputData;
-import use_case.SetUsername.SetUsernameUserDataAccessInterface;
+import use_case.set_username.SetUsernameInputData;
+import use_case.set_username.SetUsernameInteractor;
+import use_case.set_username.SetUsernameOutputBoundary;
+import use_case.set_username.SetUsernameOutputData;
+import use_case.set_username.SetUsernameUserDataAccessInterface;
 import entity.Player;
 import org.junit.jupiter.api.Test;
 
@@ -66,10 +66,12 @@ class SetUsernameInteractorTest {
 
         boolean success;
         String errorMessage;
+        SetUsernameOutputData outputData;
 
         @Override
         public void prepareSuccessView(SetUsernameOutputData outputData) {
             success = true;
+            this.outputData = outputData;
         }
 
         @Override
@@ -208,5 +210,65 @@ class SetUsernameInteractorTest {
         assertTrue(presenter.success);
         assertTrue(dao.existsByName(username));
     }
+
+    @Test
+    void testSuccessOutputDataContainsUsername() {
+        FakePlayerDAO dao = new FakePlayerDAO();
+        TestPresenter presenter = new TestPresenter();
+        SetUsernameInteractor interactor =
+                new SetUsernameInteractor(dao, presenter);
+
+        interactor.execute(new SetUsernameInputData("Michelle"));
+
+        assertTrue(presenter.success);
+        assertNotNull(presenter.outputData);
+        assertEquals("Michelle", presenter.outputData.getUsername());
+    }
+
+    @Test
+    void testNullUsernameFails() {
+        FakePlayerDAO dao = new FakePlayerDAO();
+        TestPresenter presenter = new TestPresenter();
+        SetUsernameInteractor interactor =
+                new SetUsernameInteractor(dao, presenter);
+
+        interactor.execute(new SetUsernameInputData(null));
+
+        assertFalse(presenter.success);
+        assertEquals("Username cannot be empty.",
+                presenter.errorMessage);
+        assertNull(dao.getCurrentUsername());
+    }
+
+    @Test
+    void testUsernameWithNewlineFails() {
+        FakePlayerDAO dao = new FakePlayerDAO();
+        TestPresenter presenter = new TestPresenter();
+        SetUsernameInteractor interactor =
+                new SetUsernameInteractor(dao, presenter);
+
+        interactor.execute(new SetUsernameInputData("Nai\nWa"));
+
+        assertFalse(presenter.success);
+        assertEquals("Username contains invalid characters.",
+                presenter.errorMessage);
+        assertFalse(dao.existsByName("Nai\nWa"));
+    }
+
+    @Test
+    void testUsernameWithCarriageReturnFails() {
+        FakePlayerDAO dao = new FakePlayerDAO();
+        TestPresenter presenter = new TestPresenter();
+        SetUsernameInteractor interactor =
+                new SetUsernameInteractor(dao, presenter);
+
+        interactor.execute(new SetUsernameInputData("Nai\rWa"));
+
+        assertFalse(presenter.success);
+        assertEquals("Username contains invalid characters.",
+                presenter.errorMessage);
+        assertFalse(dao.existsByName("Nai\rWa"));
+    }
+
 
 }

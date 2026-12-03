@@ -1,8 +1,8 @@
 
-package interface_adapter;
+package interface_adapters.set_username;
 
-import use_case.SetUsername.SetUsernameOutputBoundary;
-import use_case.SetUsername.SetUsernameOutputData;
+import use_case.set_username.SetUsernameOutputBoundary;
+import use_case.set_username.SetUsernameOutputData;
 
 public class SetUsernamePresenter implements SetUsernameOutputBoundary {
 

@@ -15,6 +15,7 @@ public enum MessageType{
     PLAYER_CONNECTED(PlayerConnectedMessage.class),
     TEST_MESSAGE(TestMessage.class),
     TEST_RETURN_MESSAGE(TestMessage.class);
+    SET_USERNAME(SetUsernameMessage.class);
 
     private final Class<? extends ClientMessage> type;
 
