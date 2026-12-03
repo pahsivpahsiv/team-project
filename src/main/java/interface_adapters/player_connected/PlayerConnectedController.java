@@ -1,7 +1,7 @@
 package interface_adapters.player_connected;
 
 import interface_adapters.ControllerInterface;
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 import use_case.player_connected.PlayerConnectedInputBoundary;
 
 public class PlayerConnectedController implements ControllerInterface {
@@ -12,7 +12,7 @@ public class PlayerConnectedController implements ControllerInterface {
     }
 
     @Override
-    public void execute(InputMessage input) {
+    public void execute(NetworkMessage input) {
         // interactor.execute();
     }
 }

@@ -2,14 +2,15 @@
 package use_case.pause_game;
 
 import entity.GameState;
+import network.server.outputs.ServerOutputBoundary;
 
 public class PauseGameInteractor implements PauseGameInputBoundary {
 
     private final GameState gameState;
-    private final PauseGameOutputBoundary pauseGamePresenter;
+    private final ServerOutputBoundary pauseGamePresenter;
 
     public PauseGameInteractor(
-            PauseGameOutputBoundary pauseGamePresenter,
+            ServerOutputBoundary pauseGamePresenter,
             GameState gameState) {
         this.pauseGamePresenter = pauseGamePresenter;
         this.gameState = gameState;

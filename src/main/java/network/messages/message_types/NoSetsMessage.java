@@ -1,10 +1,10 @@
 package network.messages.message_types;
 
 
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 
 import java.util.ArrayList;
 
 public record NoSetsMessage(ArrayList<Integer> fieldPositions,
                             ArrayList<Integer> newCards,
-                            String errorMessage) implements InputMessage {}
+                            String errorMessage) implements NetworkMessage {}

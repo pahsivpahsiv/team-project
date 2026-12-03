@@ -1,6 +1,6 @@
 package network.messages.message_types;
 
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 
-public record MeowFactsMessage() implements InputMessage {
+public record MeowFactsMessage() implements NetworkMessage {
 }

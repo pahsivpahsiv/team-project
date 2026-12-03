@@ -3,7 +3,7 @@ package interface_adapters.set_username;
 import use_case.set_username.SetUsernameInputBoundary;
 import use_case.set_username.SetUsernameInputData;
 import interface_adapters.ControllerInterface;
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 import network.messages.message_types.SetUsernameMessage;
 
     public class SetUsernameController implements ControllerInterface {
@@ -15,7 +15,7 @@ import network.messages.message_types.SetUsernameMessage;
         }
 
         @Override
-        public void execute(InputMessage input) {
+        public void execute(NetworkMessage input) {
             if (!(input instanceof SetUsernameMessage)) {
                 throw new IllegalArgumentException("Expected SetUsernameMessage");
             }

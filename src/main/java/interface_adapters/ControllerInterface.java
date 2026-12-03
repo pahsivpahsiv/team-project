@@ -1,10 +1,10 @@
 package interface_adapters;
 
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 
 /**
  * Interface for all server-side controllers. Used by network layer to store the controllers.
  */
 public interface ControllerInterface {
-    void execute(InputMessage input);
+    void execute(NetworkMessage input);
 }

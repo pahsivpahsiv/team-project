@@ -1,7 +1,7 @@
 package interface_adapters.meow_facts;
 
 import interface_adapters.ControllerInterface;
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 import use_case.meow_facts.MeowFactsInputBoundary;
 
 /**
@@ -21,7 +21,7 @@ public class MeowFactsController implements ControllerInterface {
      * Ends the game early. Called when the player clicks "End game".
      */
     @Override
-    public void execute(InputMessage input) {
+    public void execute(NetworkMessage input) {
         interactor.execute();
     }
 }

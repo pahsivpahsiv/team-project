@@ -8,4 +8,4 @@ package network.messages;
  * Or keep those separate, and make messaging classes use a generic.
  * (i.e. NetworkRequestDecoder<ClientMessage>)
  */
-public interface InputMessage {}
+public interface NetworkMessage {}

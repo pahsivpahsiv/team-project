@@ -1,10 +1,6 @@
 package use_case.set_check;
 
-import use_case.UsecaseInputBoundary;
-
-import java.util.ArrayList;
-
-public interface SetCheckInputBoundary extends UsecaseInputBoundary {
+public interface SetCheckInputBoundary {
 
     /**
      * Execute the Set Check Use Case.

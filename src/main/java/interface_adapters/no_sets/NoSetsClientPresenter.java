@@ -1,7 +1,7 @@
 package interface_adapters.no_sets;
 
 import interface_adapters.PresenterInterface;
-import network.messages.ClientMessage;
+import network.messages.NetworkMessage;
 import network.messages.message_types.NoSetsMessage;
 
 public class NoSetsClientPresenter implements PresenterInterface {
@@ -13,7 +13,7 @@ public class NoSetsClientPresenter implements PresenterInterface {
     }
 
     @Override
-    public void prepareSuccessView(ClientMessage input) {
+    public void prepareSuccessView(NetworkMessage input) {
         if (input.getClass().equals(NoSetsMessage.class)) {
             NoSetsMessage realInput = (NoSetsMessage) input;
             NoSetsState state = viewModel.getState();
@@ -24,7 +24,7 @@ public class NoSetsClientPresenter implements PresenterInterface {
     }
 
     @Override
-    public void prepareFailureView(ClientMessage input) {
+    public void prepareFailureView(NetworkMessage input) {
         if (input.getClass().equals(NoSetsMessage.class)) {
             NoSetsMessage realInput = (NoSetsMessage) input;
             viewModel.getState().setErrorMessage(realInput.errorMessage());

@@ -2,18 +2,21 @@ package use_case.no_sets;
 
 import entity.CardStuff;
 import entity.GameState;
+import network.server.outputs.ServerOutputBoundary;
 
 import java.util.ArrayList;
+
+import static network.messages.message_types.MessageType.NO_SETS_RETURN;
 
 /**
  * The No Sets Interactor.
  */
 public class NoSetsInteractor implements NoSetsInputBoundary {
-    private final NoSetsOutputBoundary noSetsPresenter;
+    private final ServerOutputBoundary noSetsPresenter;
     private final CardStuff cardStuff;
     private final SetCheckerStrategy setChecker;
 
-    public NoSetsInteractor (NoSetsOutputBoundary noSetsPresenter, GameState gameState,
+    public NoSetsInteractor (ServerOutputBoundary noSetsPresenter, GameState gameState,
                              SetCheckerStrategy setChecker) {
         this.noSetsPresenter = noSetsPresenter;
         this.cardStuff = gameState.getCardStuff();
@@ -54,7 +57,7 @@ public class NoSetsInteractor implements NoSetsInputBoundary {
             newCards.removeAll(removeField);
             SetsOutputData outputData = new SetsOutputData(newField, newCards);
 
-            noSetsPresenter.prepareSuccessView(outputData);
+            noSetsPresenter.prepareSuccessView(NO_SETS_RETURN, outputData);
         }
     }
 }

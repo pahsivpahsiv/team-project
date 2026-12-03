@@ -16,7 +16,6 @@ import java.util.concurrent.TimeUnit;
  * @param data The JsonNode representation of a ClientMessage object.
  */
 public record NetworkRequest(
-        int playerId,
         long timestamp,
         MessageType type,
         JsonNode data
@@ -45,7 +44,7 @@ public record NetworkRequest(
      * Returns the correct class type to convert its JSON node into.
      * @return Corresponding message type.
      */
-    public Class<? extends InputMessage> getMessageType(){
+    public Class<? extends NetworkMessage> getMessageType(){
         return type.getType();
     }
 }

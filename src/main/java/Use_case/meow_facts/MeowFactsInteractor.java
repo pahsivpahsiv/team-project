@@ -4,14 +4,15 @@ import java.io.IOException;
 
 import data_access.ApiException;
 import data_access.MeowFactsDataAccessInterface;
+import network.server.outputs.ServerOutputBoundary;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
 public class MeowFactsInteractor {
-    final MeowFactsOutputBoundary presenter;
+    final ServerOutputBoundary presenter;
     final MeowFactsDataAccessInterface api;
-    public MeowFactsInteractor(MeowFactsOutputBoundary presenter, MeowFactsDataAccessInterface api){
+    public MeowFactsInteractor(ServerOutputBoundary presenter, MeowFactsDataAccessInterface api){
         this.presenter = presenter;
         this.api = api;
     }

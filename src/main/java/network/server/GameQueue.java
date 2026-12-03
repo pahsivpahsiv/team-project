@@ -23,16 +23,14 @@ import java.util.concurrent.DelayQueue;
  * Haven't figured out the delay yet.
  *
  */
-public class GameQueue implements GameProcessor, MessageDestination {
-    private final DelayQueue<NetworkRequest> queue;
+public class GameQueue implements GameProcessor {
+    private final DelayQueue<GameCommand> queue;
+    private final CommandFactory commandFactory;
     private final ObjectMapper mapper;
-    private final HashMap<MessageType, ControllerInterface> controllerMap;
-    private final NetworkRequestDecoder decoder;
 
-    public GameQueue(HashMap<MessageType, ControllerInterface> controllerMap) {
-        this.controllerMap = controllerMap;
+    public GameQueue(HashMap<MessageType, ControllerInterface> controllerMap, CommandFactory commandFactory) {
         this.mapper = new ObjectMapper();
-        this.decoder = new NetworkRequestDecoder();
+        this.commandFactory = commandFactory;
         this.queue = new DelayQueue<>();
     }
 
@@ -44,7 +42,7 @@ public class GameQueue implements GameProcessor, MessageDestination {
         try {
             while (true) {
                 System.out.println("(GameQueue) Waiting to take new request!");
-                NetworkRequest action = queue.take();
+                GameCommand action = queue.take();
                 System.out.println("(GameQueue) Take successful: " + action.toString());
                 process(action);
             }
@@ -54,13 +52,13 @@ public class GameQueue implements GameProcessor, MessageDestination {
     }
 
     /**
-     * Gets the appropriate controller from map, then passes the stored input data into its execute().
-     * @param request NetworkRequest object from queue.
+     * Runs a game command.
+     * @param command GameCommand object from queue.
      */
-    private void process(NetworkRequest request){
-        System.out.println("(GameQueue) Processing request!");
-        controllerMap.get(request.type()).execute(decoder.decode(request));
-        System.out.println("(GameQueue) Request complete!");
+    private void process(GameCommand command){
+        System.out.println("(GameQueue) Processing command!");
+        command.run();
+        System.out.println("(GameQueue) Command complete!");
     }
 
     /**
@@ -68,9 +66,10 @@ public class GameQueue implements GameProcessor, MessageDestination {
      * TODO: Add delay to requests.
      * @param message JSON representation of the NetworkRequest object.
      */
-    public void incomingMessage(String message) {
+    public void incomingMessage(String message, int playerId) {
         NetworkRequest request = mapper.readValue(message, NetworkRequest.class);
         System.out.println("(GameQueue) Parsing new request!");
-        queue.offer(request);
+        GameCommand command = commandFactory.convert(request, playerId);
+        queue.offer(command);
     }
 }

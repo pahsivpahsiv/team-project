@@ -1,6 +1,6 @@
 package network.messages.message_types;
 
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 
 import java.util.ArrayList;
 
@@ -10,4 +10,4 @@ public record SetCheckMessage(
         String errorMessage,
         int score,
         ArrayList<Integer> field
-) implements InputMessage {}
+) implements NetworkMessage {}

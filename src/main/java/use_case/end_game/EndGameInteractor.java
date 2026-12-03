@@ -2,6 +2,7 @@ package use_case.end_game;
 
 import entity.GameState;
 import entity.Player;
+import network.server.outputs.ServerOutputBoundary;
 
 /**
  * Lets a player stop the current game early
@@ -9,11 +10,11 @@ import entity.Player;
  */
 public class EndGameInteractor implements EndGameInputBoundary {
 
-    private final EndGameOutputBoundary endGamePresenter;
+    private final ServerOutputBoundary endGamePresenter;
     private final GameState gameState;
 
     public EndGameInteractor(
-            EndGameOutputBoundary endGamePresenter,
+            ServerOutputBoundary endGamePresenter,
             GameState gameState) {
         this.endGamePresenter = endGamePresenter;
         this.gameState = gameState;

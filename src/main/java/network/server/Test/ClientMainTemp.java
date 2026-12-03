@@ -5,7 +5,7 @@ import interface_adapters.clientout.NetworkInputBoundary;
 import network.client.ClientConnector;
 import network.client.inputs.ClientSocketReceiver;
 import network.client.inputs.LocalQueue;
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 import network.messages.message_types.MessageType;
 import network.client.outputs.ClientOutput;
 import network.client.outputs.ClientRequestComposer;
@@ -37,7 +37,7 @@ public class ClientMainTemp {
 //        ClientMessage connected = new PlayerConnectedMessage();
 //        out.sendMessage(MessageType.PLAYER_CONNECTED,connected);
         // Send test message
-        InputMessage test = new TestMessage("Hello 101");
+        NetworkMessage test = new TestMessage("Hello 101");
         out.sendMessage(MessageType.TEST_MESSAGE,test);
 
         queue.run();

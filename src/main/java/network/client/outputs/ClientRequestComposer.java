@@ -1,7 +1,7 @@
 package network.client.outputs;
 
 import interface_adapters.clientout.NetworkInputBoundary;
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 import network.messages.NetworkRequest;
 import network.messages.message_types.MessageType;
 import tools.jackson.databind.JsonNode;
@@ -21,7 +21,7 @@ public class ClientRequestComposer implements NetworkInputBoundary {
         this.mapper = new ObjectMapper();
     }
     @Override
-    public void sendMessage(MessageType type, InputMessage message){
+    public void sendMessage(MessageType type, NetworkMessage message){
         JsonNode data = mapper.valueToTree(message);
         long time = System.nanoTime();
         NetworkRequest request = new NetworkRequest(playerId,time,type,data);

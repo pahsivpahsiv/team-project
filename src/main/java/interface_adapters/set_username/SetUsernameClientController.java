@@ -4,6 +4,7 @@ package interface_adapters.set_username;
 import interface_adapters.clientout.NetworkInputBoundary;
 import network.messages.message_types.MessageType;
 import network.messages.message_types.SetUsernameMessage;
+import use_case.set_username.SetUsernameInputData;
 
 public class SetUsernameClientController {
 
@@ -15,8 +16,8 @@ public class SetUsernameClientController {
     }
 
     public void execute(String username) {
-        SetUsernameMessage message =
-                new SetUsernameMessage(username);
+        SetUsernameInputData message =
+                new SetUsernameInputData(username);
 
         networkInputBoundary.sendMessage(
                 MessageType.SET_USERNAME, message);

@@ -1,6 +1,6 @@
 package use_case.set_check;
 
-import network.messages.OutputMessage;
+import network.messages.NetworkMessage;
 
 import java.util.ArrayList;
 
@@ -8,7 +8,7 @@ import java.util.ArrayList;
  * The output of the Set Check use case.
  */
 public record SetCheckOutputData(ArrayList<Integer> field, ArrayList<Integer> added,
-                                 int score, int id) implements OutputMessage {
+                                 int score, int id) implements NetworkMessage {
 
 //    /**
 //     * New state of the field after the cards have been replaced.

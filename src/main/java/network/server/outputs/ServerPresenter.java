@@ -1,6 +1,6 @@
 package network.server.outputs;
 
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 import network.messages.NetworkRequest;
 import network.messages.message_types.MessageType;
 import tools.jackson.databind.JsonNode;
@@ -42,15 +42,20 @@ public class ServerPresenter implements ServerOutputBoundary {
         }
     }
     @Override
-    public void present(MessageType type, InputMessage message) {
+    public void prepareSuccessView(MessageType type, NetworkMessage message) {
         NetworkRequest request = compose(type, message);
         broadcast(request);
     }
-    private NetworkRequest compose(MessageType type, InputMessage message){
+    @Override
+    public void prepareFailView(String errorMessage) {
+        // TODO: Figure out failure
+        //NetworkRequest request = compose(type, message);
+        //broadcast(request);
+    }
+    private NetworkRequest compose(MessageType type, NetworkMessage message){
         JsonNode data = mapper.valueToTree(message);
         long time = System.nanoTime();
-        // TODO: Decide what to do with id here (replace with server id? 0?)
-        return new NetworkRequest(0,time,type,data);
+        return new NetworkRequest(time,type,data);
     }
     private void broadcast(NetworkRequest request){
         for (ServerSocketBroadcaster broadcaster : playerList.values()) {

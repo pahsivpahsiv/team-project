@@ -2,12 +2,12 @@
 package use_case.pause_game;
 
 import entity.GameState;
-import network.messages.OutputMessage;
+import network.messages.NetworkMessage;
 
 /**
  * Output data for the Pause Game use case.
  */
-public record PauseGameOutputData(GameState.GameStatus status) implements OutputMessage {
+public record PauseGameOutputData(GameState.GameStatus status) implements NetworkMessage {
 
 //    private final GameState.GameStatus status;
 //

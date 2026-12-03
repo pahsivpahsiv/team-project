@@ -1,7 +1,7 @@
 package interface_adapters.set_check;
 
 import interface_adapters.PresenterInterface;
-import network.messages.ClientMessage;
+import network.messages.NetworkMessage;
 import network.messages.message_types.SetCheckMessage;
 
 public class SetCheckClientPresenter implements PresenterInterface {
@@ -12,7 +12,7 @@ public class SetCheckClientPresenter implements PresenterInterface {
     }
 
     @Override
-    public void prepareSuccessView(ClientMessage input) {
+    public void prepareSuccessView(NetworkMessage input) {
         if (input.getClass().equals(SetCheckMessage.class)) {
             SetCheckMessage realInput = (SetCheckMessage) input;
             SetCheckState state = viewModel.getState();
@@ -25,7 +25,7 @@ public class SetCheckClientPresenter implements PresenterInterface {
     }
 
     @Override
-    public void prepareFailureView(ClientMessage input) {
+    public void prepareFailureView(NetworkMessage input) {
         if (input.getClass().equals(SetCheckMessage.class)) {
             SetCheckMessage realInput = (SetCheckMessage) input;
             viewModel.getState().setErrorMessage(realInput.errorMessage());

@@ -1,6 +1,6 @@
 package interface_adapters.clientout;
 
-import network.messages.InputMessage;
+import network.messages.NetworkMessage;
 import network.messages.message_types.MessageType;
 
 /**
@@ -9,5 +9,5 @@ import network.messages.message_types.MessageType;
  * @param type
  * @param data
  */
-public record SinglePlayerMessage(MessageType type, InputMessage data) {
+public record SinglePlayerMessage(MessageType type, NetworkMessage data) {
 }
