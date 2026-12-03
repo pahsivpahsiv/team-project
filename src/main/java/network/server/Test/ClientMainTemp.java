@@ -1,28 +1,20 @@
 package network.server.Test;
 
-import interface_adapters.PresenterInterface;
 import interface_adapters.clientout.NetworkInputBoundary;
 import network.client.ClientConnector;
-import network.client.inputs.ClientEntryPoint;
 import network.client.inputs.ClientSocketReceiver;
-import network.client.inputs.LocalQueue;
 import network.messages.NetworkMessage;
-import network.messages.message_types.MessageType;
+import network.messages.MessageType;
 import network.client.outputs.ClientOutput;
 import network.client.outputs.ClientRequestComposer;
-import network.server.CommandFactory;
+import network.shared.CommandFactory;
 import network.shared.GameQueue;
-import use_case.player_connected.PlayerConnectedInputData;
 
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Function;
-
-import static network.messages.message_types.MessageType.PLAYER_CONNECTED;
-import static network.messages.message_types.MessageType.TEST_RETURN_MESSAGE;
 
 /**
  * For testing only. Has yet to be used.
@@ -36,15 +28,11 @@ public class ClientMainTemp {
         // Get receiver
         var executors = new HashMap<MessageType, Function<NetworkMessage, Runnable>>();
 
-        /**
-         * TODO: Fix
-         */
-//        executors.put(
-//                TEST_RETURN_MESSAGE,
-//                data -> {
-//                    PlayerConnectedInputData input = (PlayerConnectedInputData) data;
-//                    return () -> TestClientPresenter.prepareSucessView();
-//                });
+        TestClientPresenter presenter = new TestClientPresenter();
+        executors.put(
+                MessageType.TEST_RETURN_MESSAGE,
+                data -> () -> presenter.prepareSuccessView(data)
+        );
         // var presenterMap = new HashMap<MessageType, PresenterInterface>();
         //presenterMap.put(MessageType.TEST_RETURN_MESSAGE,new TestClientPresenter());
         CommandFactory factory = new CommandFactory(executors);

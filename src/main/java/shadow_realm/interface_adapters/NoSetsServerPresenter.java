@@ -1,10 +1,5 @@
-package interface_adapters.NewShadowRealm;
+package shadow_realm.interface_adapters;
 
-import interface_adapters.clientout.NetworkInputBoundary;
-import network.messages.message_types.MessageType;
-import network.messages.message_types.NoSetsMessage;
-import use_case.no_sets.NoSetsOutputBoundary;
-import use_case.no_sets.SetsOutputData;
 //
 //public class NoSetsServerPresenter implements NoSetsOutputBoundary {
 //    private final NetworkInputBoundary networkInputBoundary;

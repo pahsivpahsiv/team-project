@@ -1,18 +1,16 @@
 package UnitTest;
 
-import entity.Card;
 import entity.CardStuff;
 import entity.GameState;
 import entity.Player;
 import network.messages.NetworkMessage;
-import network.messages.message_types.MessageType;
+import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 import org.junit.jupiter.api.Test;
 import use_case.no_sets.*;
 
 import java.net.Socket;
 import java.util.ArrayList;
-import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 

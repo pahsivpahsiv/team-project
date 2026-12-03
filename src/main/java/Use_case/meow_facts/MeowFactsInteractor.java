@@ -1,14 +1,9 @@
 package use_case.meow_facts;
 
-import java.io.IOException;
-
 import data_access.ApiException;
 import data_access.MeowFactsDataAccessInterface;
-import network.messages.message_types.MessageType;
+import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.Response;
 
 public class MeowFactsInteractor {
     final ServerOutputBoundary presenter;

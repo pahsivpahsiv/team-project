@@ -1,6 +1,5 @@
 package network.client.inputs;
 
-import network.shared.MessageDestination;
 
 /**
  * Class that decodes and forwards incoming messages to the client-side presenter.

@@ -1,4 +1,4 @@
-package interface_adapters.NewShadowRealm;
+package shadow_realm.interface_adapters;
 //
 //import interface_adapters.ControllerInterface;
 //import network.messages.ClientMessage;

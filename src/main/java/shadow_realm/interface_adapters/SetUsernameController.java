@@ -1,4 +1,4 @@
-package interface_adapters.NewShadowRealm;
+package shadow_realm.interface_adapters;
 //
 //import use_case.set_username.SetUsernameInputBoundary;
 //import use_case.set_username.SetUsernameInputData;

@@ -1,12 +1,7 @@
 package interface_adapters.meow_facts;
 
-import interface_adapters.ControllerInterface;
 import interface_adapters.clientout.NetworkInputBoundary;
-import network.messages.NetworkMessage;
-import network.messages.message_types.MessageType;
-import network.messages.message_types.StartGameMessage;
-import use_case.meow_facts.MeowFactsInputBoundary;
-import use_case.meow_facts.MeowFactsOutputBoundary;
+import network.messages.MessageType;
 
 /**
  * The controller for the Meow Facts use case.

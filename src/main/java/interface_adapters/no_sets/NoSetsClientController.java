@@ -1,7 +1,7 @@
 package interface_adapters.no_sets;
 
 import interface_adapters.clientout.NetworkInputBoundary;
-import network.messages.message_types.MessageType;
+import network.messages.MessageType;
 import use_case.no_sets.NoSetsInputData;
 
 import java.util.ArrayList;

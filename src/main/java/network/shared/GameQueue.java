@@ -1,8 +1,6 @@
 package network.shared;
 
 import network.messages.NetworkRequest;
-import network.server.CommandFactory;
-import network.server.GameCommand;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.concurrent.BlockingQueue;
@@ -59,7 +57,7 @@ public class GameQueue implements Runnable {
     }
 
     /**
-     * Adds a NetworkRequest to queue.
+     * Converts incoming message into NetworkRequest and then GameCommand, then adds it to queue.
      *
      * @param message JSON representation of the NetworkRequest object.
      */

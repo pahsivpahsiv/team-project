@@ -6,7 +6,7 @@ import network.server.outputs.ServerOutputBoundary;
 
 import java.util.ArrayList;
 
-import static network.messages.message_types.MessageType.NO_SETS_RETURN;
+import static network.messages.MessageType.NO_SETS_RETURN;
 
 /**
  * The No Sets Interactor.

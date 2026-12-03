@@ -2,7 +2,7 @@ package network.server.outputs;
 
 import network.messages.NetworkMessage;
 import network.messages.NetworkRequest;
-import network.messages.message_types.MessageType;
+import network.messages.MessageType;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 

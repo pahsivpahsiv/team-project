@@ -1,8 +1,5 @@
 package interface_adapters.set_check;
 
-import interface_adapters.PresenterInterface;
-import network.messages.NetworkMessage;
-import network.messages.message_types.SetCheckMessage;
 import use_case.set_check.SetCheckOutputBoundary;
 import use_case.set_check.SetCheckOutputData;
 

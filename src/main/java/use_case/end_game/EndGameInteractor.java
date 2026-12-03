@@ -2,7 +2,7 @@ package use_case.end_game;
 
 import entity.GameState;
 import entity.Player;
-import network.messages.message_types.MessageType;
+import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 
 /**

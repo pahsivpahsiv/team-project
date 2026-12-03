@@ -4,12 +4,11 @@ import entity.CardStuff;
 import entity.GameState;
 import entity.Player;
 import network.messages.NetworkMessage;
-import network.messages.message_types.MessageType;
+import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.end_game.EndGameInteractor;
-import use_case.end_game.EndGameOutputBoundary;
 import use_case.end_game.EndGameOutputData;
 
 import java.net.Socket;

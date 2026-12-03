@@ -1,6 +1,6 @@
 package use_case.player_connected;
 
-import network.messages.message_types.MessageType;
+import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 
 /**

@@ -1,9 +1,8 @@
 package network.server.Test;
 
-import interface_adapters.ControllerInterface;
 import network.messages.NetworkMessage;
-import network.messages.message_types.MessageType;
-import network.server.CommandFactory;
+import network.messages.MessageType;
+import network.shared.CommandFactory;
 import network.shared.GameQueue;
 import network.server.ServerConnector;
 import network.server.outputs.ServerPresenter;
@@ -13,12 +12,11 @@ import use_case.player_connected.PlayerConnectedInteractor;
 
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.DelayQueue;
 import java.util.function.Function;
 
-import static network.messages.message_types.MessageType.PLAYER_CONNECTED;
-import static network.messages.message_types.MessageType.TEST_MESSAGE;
+import static network.messages.MessageType.PLAYER_CONNECTED;
+import static network.messages.MessageType.TEST_MESSAGE;
 
 /**
  * For testing only. Has yet to be used.

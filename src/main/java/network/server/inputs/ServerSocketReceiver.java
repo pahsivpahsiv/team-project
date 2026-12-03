@@ -1,4 +1,4 @@
-package network.server;
+package network.server.inputs;
 
 import network.shared.GameQueue;
 import network.shared.SocketReceiver;

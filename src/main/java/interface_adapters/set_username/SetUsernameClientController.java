@@ -2,8 +2,7 @@
 package interface_adapters.set_username;
 
 import interface_adapters.clientout.NetworkInputBoundary;
-import network.messages.message_types.MessageType;
-import network.messages.message_types.SetUsernameMessage;
+import network.messages.MessageType;
 import use_case.set_username.SetUsernameInputData;
 
 public class SetUsernameClientController {

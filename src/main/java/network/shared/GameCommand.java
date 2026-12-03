@@ -1,4 +1,4 @@
-package network.server;
+package network.shared;
 
 import network.messages.NetworkMessage;
 import org.jetbrains.annotations.NotNull;
@@ -15,11 +15,21 @@ public record GameCommand(Runnable runnable, NetworkMessage inputData, int playe
         return inputData;
     }
 
+    /**
+     * From Delay interface. TODO: Implement.
+     * @param unit the time unit
+     * @return
+     */
     @Override
     public long getDelay(@NotNull TimeUnit unit) {
         return 0;
     }
 
+    /**
+     * From Delay interface. TODO: Implement.
+     * @param o the object to be compared.
+     * @return
+     */
     @Override
     public int compareTo(@NotNull Delayed o) {
         return 0;

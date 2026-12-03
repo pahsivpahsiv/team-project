@@ -1,7 +1,7 @@
-package interface_adapters.NewShadowRealm;
+package shadow_realm.interface_adapters;
 //
 //import interface_adapters.clientout.NetworkInputBoundary;
-//import network.messages.message_types.MessageType;
+//import network.messages.MessageType;
 //import network.messages.message_types.SetCheckMessage;
 //import use_case.set_check.SetCheckOutputBoundary;
 //import use_case.set_check.SetCheckOutputData;

@@ -1,6 +1,5 @@
-package network.messages.message_types;
+package network.messages;
 
-import network.messages.NetworkMessage;
 import network.server.Test.TestMessage;
 import use_case.end_game.EndGameOutputData;
 import use_case.meow_facts.MeowFactsOutputData;

@@ -1,8 +1,5 @@
 package interface_adapters.no_sets;
 
-import interface_adapters.PresenterInterface;
-import network.messages.NetworkMessage;
-import network.messages.message_types.NoSetsMessage;
 import use_case.no_sets.NoSetsOutputBoundary;
 import use_case.no_sets.SetsOutputData;
 
