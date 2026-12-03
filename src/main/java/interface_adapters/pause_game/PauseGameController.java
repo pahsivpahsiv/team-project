@@ -1,7 +1,8 @@
-
 package interface_adapters.pause_game;
 
 import use_case.pause_game.PauseGameInputBoundary;
+import use_case.pause_game.PauseGameInputData;
+import use_case.pause_game.PauseGameAction;
 
 /**
  * The controller for the Pause Game use case.
@@ -10,27 +11,20 @@ public class PauseGameController {
 
     private final PauseGameInputBoundary pauseGameInteractor;
 
-    /**
-     * Constructs the controller.
-     *
-     * @param pauseGameInteractor the input boundary
-     */
     public PauseGameController(
             PauseGameInputBoundary pauseGameInteractor) {
         this.pauseGameInteractor = pauseGameInteractor;
     }
 
-    /**
-     * Pauses the game.
-     */
     public void pause() {
-        pauseGameInteractor.pause();
+        pauseGameInteractor.execute(
+                new PauseGameInputData(PauseGameAction.PAUSE)
+        );
     }
 
-    /**
-     * Resumes the game.
-     */
     public void resume() {
-        pauseGameInteractor.resume();
+        pauseGameInteractor.execute(
+                new PauseGameInputData(PauseGameAction.RESUME)
+        );
     }
 }

@@ -1,4 +1,3 @@
-
 package use_case.pause_game;
 
 import entity.GameState;
@@ -15,9 +14,24 @@ public class PauseGameInteractor implements PauseGameInputBoundary {
         this.gameState = gameState;
     }
 
-
     @Override
-    public void pause() {
+    public void execute(PauseGameInputData inputData) {
+        if (inputData == null || inputData.getAction() == null) {
+            pauseGamePresenter.prepareFailView("Invalid game action.");
+            return;
+        }
+
+        switch (inputData.getAction()) {
+            case PAUSE:
+                pause();
+                break;
+            case RESUME:
+                resume();
+                break;
+        }
+    }
+
+    private void pause() {
         if (gameState.getStatus() == GameState.GameStatus.ENDED) {
             pauseGamePresenter.prepareFailView(
                     "Cannot pause a game that has ended."
@@ -40,8 +54,7 @@ public class PauseGameInteractor implements PauseGameInputBoundary {
         pauseGamePresenter.prepareSuccessView(outputData);
     }
 
-    @Override
-    public void resume() {
+    private void resume() {
         if (gameState.getStatus() == GameState.GameStatus.ENDED) {
             pauseGamePresenter.prepareFailView(
                     "Cannot resume a game that has ended."
