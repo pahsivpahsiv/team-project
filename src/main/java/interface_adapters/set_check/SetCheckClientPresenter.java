@@ -3,8 +3,10 @@ package interface_adapters.set_check;
 import interface_adapters.PresenterInterface;
 import network.messages.NetworkMessage;
 import network.messages.message_types.SetCheckMessage;
+import use_case.set_check.SetCheckOutputBoundary;
+import use_case.set_check.SetCheckOutputData;
 
-public class SetCheckClientPresenter implements PresenterInterface {
+public class SetCheckClientPresenter implements SetCheckOutputBoundary {
     private final SetCheckViewModel viewModel;
 
     public SetCheckClientPresenter(SetCheckViewModel viewModel) {
@@ -12,24 +14,18 @@ public class SetCheckClientPresenter implements PresenterInterface {
     }
 
     @Override
-    public void prepareSuccessView(NetworkMessage input) {
-        if (input.getClass().equals(SetCheckMessage.class)) {
-            SetCheckMessage realInput = (SetCheckMessage) input;
-            SetCheckState state = viewModel.getState();
-            state.setField(realInput.field());
-            state.setNewCards(realInput.cardIds());
-            state.setPlayerId(realInput.playerId());
-            state.setScore(realInput.score());
-            viewModel.notifyStateChanged();
-        }
+    public void prepareSuccessView(SetCheckOutputData input) {
+        SetCheckState state = viewModel.getState();
+        state.setField(input.field());
+        state.setNewCards(input.added());
+        state.setPlayerId(input.id());
+        state.setScore(input.score());
+        viewModel.notifyStateChanged();
     }
 
     @Override
-    public void prepareFailureView(NetworkMessage input) {
-        if (input.getClass().equals(SetCheckMessage.class)) {
-            SetCheckMessage realInput = (SetCheckMessage) input;
-            viewModel.getState().setErrorMessage(realInput.errorMessage());
-            viewModel.notifyStateChanged();
-        }
+    public void prepareFailView(String input) {
+        viewModel.getState().setErrorMessage(input);
+        viewModel.notifyStateChanged();
     }
 }

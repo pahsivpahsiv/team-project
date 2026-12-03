@@ -61,9 +61,9 @@ public class RegularEndGameInteractorTest {
         assertEquals(GameState.GameStatus.ENDED, gameState.getStatus());
         assertNull(presenter.errorMessage);
         assertNotNull(presenter.outputData);
-        assertEquals(300, presenter.outputData.getTimePlayed());
-        assertEquals(2, presenter.outputData.getResults().size());
-        assertEquals(new ArrayList<>(Arrays.asList(1)), presenter.outputData.getWinnerIds());
+        assertEquals(300, presenter.outputData.timePlayed());
+        assertEquals(2, presenter.outputData.results().size());
+        assertEquals(new ArrayList<>(Arrays.asList(1)), presenter.outputData.winnerIds());
     }
 
     @Test
@@ -73,7 +73,7 @@ public class RegularEndGameInteractorTest {
 
         assertEquals(300, alice.getBestTime());
         assertEquals(300, bob.getBestTime());
-        for (PlayerResult result : presenter.outputData.getResults()) {
+        for (PlayerResult result : presenter.outputData.results()) {
             assertEquals(300, result.getBestTime());
         }
     }
@@ -86,7 +86,7 @@ public class RegularEndGameInteractorTest {
 
         new RegularEndGameInteractor(presenter, gameState, ids -> false).execute();
 
-        ArrayList<Integer> winners = presenter.outputData.getWinnerIds();
+        ArrayList<Integer> winners = presenter.outputData.winnerIds();
         assertEquals(2, winners.size());
         assertTrue(winners.contains(1));
         assertTrue(winners.contains(2));

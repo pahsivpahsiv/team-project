@@ -17,6 +17,6 @@ public class TestController implements ControllerInterface {
     @Override
     public void execute(NetworkMessage input) {
         System.out.println("(TestController) Successfully Executed. Message: " + ((TestMessage)input).body());
-        exit.present(TEST_RETURN_MESSAGE, input);
+        exit.prepareSuccessView(TEST_RETURN_MESSAGE, input);
     }
 }

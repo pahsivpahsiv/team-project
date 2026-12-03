@@ -1,10 +1,8 @@
 package interface_adapters.no_sets;
 
-import interface_adapters.ControllerInterface;
 import interface_adapters.clientout.NetworkInputBoundary;
-import network.messages.ClientMessage;
 import network.messages.message_types.MessageType;
-import network.messages.message_types.NoSetsMessage;
+import use_case.no_sets.NoSetsInputData;
 
 import java.util.ArrayList;
 
@@ -17,7 +15,7 @@ public class NoSetsClientController{
     }
 
     public void execute(ArrayList<Integer> field) {
-        NoSetsMessage message = new NoSetsMessage(field, null, "");
+        NoSetsInputData message = new NoSetsInputData(field);
         networkInputBoundary.sendMessage(
                 MessageType.NO_SETS, message);
     }

@@ -24,7 +24,7 @@ public class ClientRequestComposer implements NetworkInputBoundary {
     public void sendMessage(MessageType type, NetworkMessage message){
         JsonNode data = mapper.valueToTree(message);
         long time = System.nanoTime();
-        NetworkRequest request = new NetworkRequest(playerId,time,type,data);
+        NetworkRequest request = new NetworkRequest(time,type,data);
         System.out.println("(ClientRequestComposter) Message ready to send.");
         broadcaster.send(request);
     }

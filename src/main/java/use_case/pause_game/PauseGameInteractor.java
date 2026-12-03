@@ -38,7 +38,7 @@ public class PauseGameInteractor implements PauseGameInputBoundary {
         PauseGameOutputData outputData =
                 new PauseGameOutputData(gameState.getStatus());
 
-        pauseGamePresenter.prepareSuccessView(outputData);
+        //pauseGamePresenter.prepareSuccessView(outputData);
     }
 
     @Override
@@ -62,6 +62,6 @@ public class PauseGameInteractor implements PauseGameInputBoundary {
         PauseGameOutputData outputData =
                 new PauseGameOutputData(gameState.getStatus());
 
-        pauseGamePresenter.prepareSuccessView(outputData);
+        //pauseGamePresenter.prepareSuccessView(outputData);
     }
 }

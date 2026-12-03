@@ -2,6 +2,7 @@ package use_case.end_game;
 
 import entity.GameState;
 import entity.Player;
+import network.messages.message_types.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 
 /**
@@ -35,6 +36,6 @@ public class EndGameInteractor implements EndGameInputBoundary {
                 player.getScore(),
                 gameState.getTime());
 
-        endGamePresenter.prepareSuccessView(outputData);
+        endGamePresenter.prepareSuccessView(MessageType.EARLY_END_GAME_RETURN, outputData);
     }
 }

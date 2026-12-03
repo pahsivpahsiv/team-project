@@ -17,9 +17,9 @@ public class RegularEndGamePresenter implements RegularEndGameOutputBoundary {
     @Override
     public void prepareSuccessView(RegularEndGameOutputData outputData) {
         RegularEndGameState state = regularEndGameViewModel.getState();
-        state.setResults(outputData.getResults());
-        state.setWinnerIds(outputData.getWinnerIds());
-        state.setTimePlayed(outputData.getTimePlayed());
+        state.setResults(outputData.results());
+        state.setWinnerIds(outputData.winnerIds());
+        state.setTimePlayed(outputData.timePlayed());
         state.setErrorMessage(null);
         regularEndGameViewModel.notifyStateChanged();
     }

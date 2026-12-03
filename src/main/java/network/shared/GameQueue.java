@@ -1,14 +1,11 @@
-package network.server;
+package network.shared;
 
-import interface_adapters.ControllerInterface;
 import network.messages.NetworkRequest;
-import network.messages.NetworkRequestDecoder;
-import network.messages.message_types.MessageType;
-import network.shared.GameProcessor;
-import network.shared.MessageDestination;
+import network.server.CommandFactory;
+import network.server.GameCommand;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.HashMap;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.DelayQueue;
 
 /**
@@ -23,12 +20,12 @@ import java.util.concurrent.DelayQueue;
  * Haven't figured out the delay yet.
  *
  */
-public class GameQueue implements GameProcessor {
-    private final DelayQueue<GameCommand> queue;
+public class GameQueue implements Runnable {
+    private final BlockingQueue<GameCommand> queue;
     private final CommandFactory commandFactory;
     private final ObjectMapper mapper;
 
-    public GameQueue(HashMap<MessageType, ControllerInterface> controllerMap, CommandFactory commandFactory) {
+    public GameQueue(CommandFactory commandFactory, BlockingQueue<GameCommand> implementation) {
         this.mapper = new ObjectMapper();
         this.commandFactory = commandFactory;
         this.queue = new DelayQueue<>();
@@ -63,7 +60,7 @@ public class GameQueue implements GameProcessor {
 
     /**
      * Adds a NetworkRequest to queue.
-     * TODO: Add delay to requests.
+     *
      * @param message JSON representation of the NetworkRequest object.
      */
     public void incomingMessage(String message, int playerId) {

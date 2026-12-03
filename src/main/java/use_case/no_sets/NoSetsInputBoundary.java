@@ -11,5 +11,5 @@ public interface NoSetsInputBoundary {
      * Execute the No Sets Use Case.
      * @param inputData the input data for this use case
      */
-    void execute(ArrayList<Integer> inputData);
+    void execute(NoSetsInputData inputData);
 }

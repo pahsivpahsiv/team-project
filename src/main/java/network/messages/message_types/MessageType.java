@@ -2,11 +2,19 @@ package network.messages.message_types;
 
 import network.messages.NetworkMessage;
 import network.server.Test.TestMessage;
+import use_case.end_game.EndGameOutputData;
 import use_case.meow_facts.MeowFactsOutputData;
 import use_case.no_sets.NoSetsInputData;
 import use_case.no_sets.SetsOutputData;
+import use_case.player_connected.PlayerConnectedInputData;
+import use_case.player_connected.PlayerConnectedOutputData;
+import use_case.regular_end_game.RegularEndGameOutputData;
 import use_case.set_check.SetCheckInputData;
 import use_case.set_check.SetCheckOutputData;
+import use_case.set_username.SetUsernameInputData;
+import use_case.set_username.SetUsernameOutputData;
+import use_case.start_game.StartGameInputData;
+import use_case.start_game.StartGameOutputData;
 
 /**
  * Stores information on all types of NetworkRequests and the ClientMessages they contain.
@@ -19,16 +27,23 @@ public enum MessageType{
     NO_SETS(NoSetsInputData.class),
     NO_SETS_RETURN(SetsOutputData.class),
 
-    START_GAME(StartGameMessage.class),
-    START_GAME_RETURN(StartGameMessage.class),
+    START_GAME(StartGameInputData.class),
+    START_GAME_RETURN(StartGameOutputData.class),
 
     MEOW_FACTS(null),
     MEOW_FACTS_RETURN(MeowFactsOutputData.class),
 
-    PLAYER_CONNECTED(PlayerConnectedMessage.class),
-    PLAYER_CONNECTED_RETURN(null),
+    PLAYER_CONNECTED(PlayerConnectedInputData.class),
+    PLAYER_CONNECTED_RETURN(PlayerConnectedOutputData.class),
 
-    SET_USERNAME(SetUsernameMessage.class),
+    SET_USERNAME(SetUsernameInputData.class),
+    SET_USERNAME_RETURN(SetUsernameOutputData.class),
+
+    EARLY_END_GAME(null),
+    EARLY_END_GAME_RETURN(EndGameOutputData.class),
+
+    END_GAME(null),
+    END_GAME_RETURN(RegularEndGameOutputData.class),
 
     TEST_MESSAGE(TestMessage.class),
     TEST_RETURN_MESSAGE(TestMessage.class);

@@ -1,6 +1,7 @@
 package network.server;
 
 import network.server.outputs.ServerPresenter;
+import network.shared.GameQueue;
 
 import java.io.IOException;
 import java.net.ServerSocket;

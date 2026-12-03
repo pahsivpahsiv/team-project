@@ -3,30 +3,40 @@ package UnitTest;
 import entity.CardStuff;
 import entity.GameState;
 import entity.Player;
+import network.messages.NetworkMessage;
+import network.messages.message_types.MessageType;
+import network.server.outputs.ServerOutputBoundary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.end_game.EndGameInteractor;
 import use_case.end_game.EndGameOutputBoundary;
 import use_case.end_game.EndGameOutputData;
 
+import java.net.Socket;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class EndGameInteractorTest {
 
     /** A presenter that records what the interactor sent it, so tests can assert on it. */
-    private static class RecordingPresenter implements EndGameOutputBoundary {
+    private static class RecordingPresenter implements ServerOutputBoundary {
         EndGameOutputData successData;
         String failMessage;
 
         @Override
-        public void prepareSuccessView(EndGameOutputData outputData) {
-            successData = outputData;
+        public void prepareSuccessView(MessageType type, NetworkMessage outputData) {
+            successData = (EndGameOutputData) outputData;
         }
 
         @Override
         public void prepareFailView(String message) {
             failMessage = message;
         }
+
+        // TODO: This is a temporary fix. This interface shouldn't force addPlayer.
+        @Override
+        public int addPlayer(int id, Socket socket) {return 0;}
+
     }
 
     private GameState gameState;
@@ -52,9 +62,9 @@ public class EndGameInteractorTest {
         assertEquals(GameState.GameStatus.ENDED, gameState.getStatus());
         assertNull(presenter.failMessage);
         assertNotNull(presenter.successData);
-        assertEquals(1, presenter.successData.getId());
-        assertEquals(2, presenter.successData.getScore());
-        assertEquals(120, presenter.successData.getTimePlayed());
+        assertEquals(1, presenter.successData.id());
+        assertEquals(2, presenter.successData.score());
+        assertEquals(120, presenter.successData.timePlayed());
     }
 
     @Test

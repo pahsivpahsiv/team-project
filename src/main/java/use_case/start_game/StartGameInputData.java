@@ -2,8 +2,9 @@ package use_case.start_game;
 
 import entity.GameState;
 import entity.Player;
+import network.messages.NetworkMessage;
 
-public class StartGameInputData {
+public class StartGameInputData implements NetworkMessage {
 
     private final GameState.GameMode mode;
     private final Player[] players;

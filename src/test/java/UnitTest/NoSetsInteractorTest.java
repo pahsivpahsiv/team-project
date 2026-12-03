@@ -4,31 +4,36 @@ import entity.Card;
 import entity.CardStuff;
 import entity.GameState;
 import entity.Player;
+import network.messages.NetworkMessage;
+import network.messages.message_types.MessageType;
+import network.server.outputs.ServerOutputBoundary;
 import org.junit.jupiter.api.Test;
-import use_case.no_sets.NoSetsInteractor;
-import use_case.no_sets.NoSetsOutputBoundary;
-import use_case.no_sets.NormalSetChecker;
-import use_case.no_sets.SetsOutputData;
+import use_case.no_sets.*;
 
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class NoSetsInteractorTest {
-    private static class RecordingPresenter implements NoSetsOutputBoundary {
+    private static class RecordingPresenter implements ServerOutputBoundary {
         SetsOutputData successData;
         String failMessage;
 
         @Override
-        public void prepareSuccessView(SetsOutputData outputData) {
-            successData = outputData;
+        public void prepareSuccessView(MessageType type, NetworkMessage outputData) {
+            successData = (SetsOutputData)outputData;
         }
 
         @Override
         public void prepareFailView(String message) {
             failMessage = message;
         }
+
+        // TODO: This is a temporary fix. This interface shouldn't force addPlayer.
+        @Override
+        public int addPlayer(int id, Socket socket) {return 0;}
     }
 
     @Test
@@ -56,10 +61,10 @@ public class NoSetsInteractorTest {
         fakeField.add(79);
         fakeField.add(79);
 
-        interactor.execute(fakeField);
+        interactor.execute(new NoSetsInputData(fakeField));
         assertNull(presenter.failMessage);
         assertNotNull(presenter.successData);
-        assertEquals(15, presenter.successData.getField().size());
+        assertEquals(15, presenter.successData.field().size());
     }
 
     @Test
@@ -71,7 +76,7 @@ public class NoSetsInteractorTest {
         NormalSetChecker setChecker = new NormalSetChecker(cardStuff);
         NoSetsInteractor interactor = new NoSetsInteractor(presenter, gameState, setChecker);
 
-        interactor.execute(cardStuff.getDeck());
+        interactor.execute(new NoSetsInputData(cardStuff.getDeck()));
         assertNull(presenter.successData);
         assertNotNull(presenter.failMessage);
     }
