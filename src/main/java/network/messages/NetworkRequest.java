@@ -45,7 +45,7 @@ public record NetworkRequest(
      * Returns the correct class type to convert its JSON node into.
      * @return Corresponding message type.
      */
-    public Class<? extends ClientMessage> getMessageType(){
+    public Class<? extends InputMessage> getMessageType(){
         return type.getType();
     }
 }

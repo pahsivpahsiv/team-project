@@ -1,6 +1,6 @@
 package network.server.outputs;
 
-import network.messages.ClientMessage;
+import network.messages.InputMessage;
 import network.messages.NetworkRequest;
 import network.messages.message_types.MessageType;
 import tools.jackson.databind.JsonNode;
@@ -8,9 +8,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.Socket;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -44,11 +42,11 @@ public class ServerPresenter implements ServerOutputBoundary {
         }
     }
     @Override
-    public void present(MessageType type, ClientMessage message) {
+    public void present(MessageType type, InputMessage message) {
         NetworkRequest request = compose(type, message);
         broadcast(request);
     }
-    private NetworkRequest compose(MessageType type, ClientMessage message){
+    private NetworkRequest compose(MessageType type, InputMessage message){
         JsonNode data = mapper.valueToTree(message);
         long time = System.nanoTime();
         // TODO: Decide what to do with id here (replace with server id? 0?)

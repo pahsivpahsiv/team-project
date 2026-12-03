@@ -1,8 +1,8 @@
 package interface_adapters;
 
-import network.messages.ClientMessage;
+import network.messages.InputMessage;
 
 public interface PresenterInterface {
-    void prepareSuccessView(ClientMessage input);
-    void prepareFailureView(ClientMessage input);
+    void prepareSuccessView(InputMessage input);
+    void prepareFailureView(InputMessage input);
 }

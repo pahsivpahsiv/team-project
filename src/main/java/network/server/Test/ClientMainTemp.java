@@ -5,15 +5,12 @@ import interface_adapters.clientout.NetworkInputBoundary;
 import network.client.ClientConnector;
 import network.client.inputs.ClientSocketReceiver;
 import network.client.inputs.LocalQueue;
-import network.messages.ClientMessage;
+import network.messages.InputMessage;
 import network.messages.message_types.MessageType;
 import network.client.outputs.ClientOutput;
 import network.client.outputs.ClientRequestComposer;
-import network.client.outputs.ClientSocketBroadcaster;
-import network.messages.message_types.PlayerConnectedMessage;
 
 import java.io.IOException;
-import java.net.Socket;
 import java.util.HashMap;
 import java.util.concurrent.ExecutionException;
 
@@ -40,7 +37,7 @@ public class ClientMainTemp {
 //        ClientMessage connected = new PlayerConnectedMessage();
 //        out.sendMessage(MessageType.PLAYER_CONNECTED,connected);
         // Send test message
-        ClientMessage test = new TestMessage("Hello 101");
+        InputMessage test = new TestMessage("Hello 101");
         out.sendMessage(MessageType.TEST_MESSAGE,test);
 
         queue.run();

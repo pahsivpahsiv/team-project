@@ -20,7 +20,7 @@ public class EndGameInteractor implements EndGameInputBoundary {
     }
 
     @Override
-    public void endGame(int id) {
+    public void execute(int id) {
         if (gameState.getStatus() == GameState.GameStatus.ENDED) {
             endGamePresenter.prepareFailView("The game has already ended.");
             return;

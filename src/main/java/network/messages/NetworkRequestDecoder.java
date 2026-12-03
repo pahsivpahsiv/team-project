@@ -16,7 +16,7 @@ public class NetworkRequestDecoder {
      * @param request A request from the client.
      * @return A specific client message.
      */
-    public ClientMessage decode(NetworkRequest request){
+    public InputMessage decode(NetworkRequest request){
         return mapper.treeToValue(request.data(), request.getMessageType());
     }
 }

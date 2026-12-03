@@ -19,6 +19,6 @@ public class EndGameController {
      * Ends the game early. Called when the player clicks "End game".
      */
     public void endGame(int id) {
-        endGameInteractor.endGame(id);
+        endGameInteractor.execute(id);
     }
 }

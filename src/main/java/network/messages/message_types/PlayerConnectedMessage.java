@@ -1,6 +1,6 @@
 package network.messages.message_types;
 
-import network.messages.ClientMessage;
+import network.messages.InputMessage;
 
-public record PlayerConnectedMessage() implements ClientMessage {
+public record PlayerConnectedMessage() implements InputMessage {
 }

@@ -1,6 +1,6 @@
 package network.messages.message_types;
 
-import network.messages.ClientMessage;
+import network.messages.InputMessage;
 
-public record SetUsernameMessage (String username) implements ClientMessage{
+public record SetUsernameMessage (String username) implements InputMessage {
 }

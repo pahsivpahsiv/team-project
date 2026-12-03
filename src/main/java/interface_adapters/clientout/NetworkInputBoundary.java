@@ -1,6 +1,6 @@
 package interface_adapters.clientout;
 
-import network.messages.ClientMessage;
+import network.messages.InputMessage;
 import network.messages.message_types.MessageType;
 
 /**
@@ -8,5 +8,5 @@ import network.messages.message_types.MessageType;
  * The client-side controller relies on this interface to communicate with the network.
  */
 public interface NetworkInputBoundary {
-    void sendMessage(MessageType type, ClientMessage message);
+    void sendMessage(MessageType type, InputMessage message);
 }

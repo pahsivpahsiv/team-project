@@ -1,6 +1,6 @@
 package network.messages.message_types;
 
-import network.messages.ClientMessage;
+import network.messages.InputMessage;
 import network.server.Test.TestMessage;
 
 /**
@@ -17,16 +17,16 @@ public enum MessageType{
     TEST_MESSAGE(TestMessage.class),
     TEST_RETURN_MESSAGE(TestMessage.class);
 
-    private final Class<? extends ClientMessage> type;
+    private final Class<? extends InputMessage> type;
 
     /**
      * Constructor for MessageType constants - passes along the class of the message.
      * @param type the type of the input data object needed.
      */
-    MessageType(Class<? extends ClientMessage> type) {
+    MessageType(Class<? extends InputMessage> type) {
         this.type = type;
     }
-    public Class<? extends ClientMessage> getType(){
+    public Class<? extends InputMessage> getType(){
         return type;
     }
 

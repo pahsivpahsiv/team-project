@@ -47,7 +47,7 @@ public class EndGameInteractorTest {
 
     @Test
     void endingAGameInProgressShowsResults() {
-        interactor.endGame(1);
+        interactor.execute(1);
 
         assertEquals(GameState.GameStatus.ENDED, gameState.getStatus());
         assertNull(presenter.failMessage);
@@ -61,7 +61,7 @@ public class EndGameInteractorTest {
     void aPausedGameCanBeEnded() {
         gameState.setStatus(GameState.GameStatus.PAUSED);
 
-        interactor.endGame(1);
+        interactor.execute(1);
 
         assertEquals(GameState.GameStatus.ENDED, gameState.getStatus());
         assertNotNull(presenter.successData);
@@ -71,7 +71,7 @@ public class EndGameInteractorTest {
     void endingAnAlreadyEndedGameFails() {
         gameState.setStatus(GameState.GameStatus.ENDED);
 
-        interactor.endGame(1);
+        interactor.execute(1);
 
         assertNull(presenter.successData);
         assertNotNull(presenter.failMessage);
@@ -80,7 +80,7 @@ public class EndGameInteractorTest {
     @Test
     void endingEarlyDoesNotSetABestTime() {
         // I've assumed that a game ended early is not recorded as a best time.
-        interactor.endGame(1);
+        interactor.execute(1);
 
         assertEquals(-1, player.getBestTime());
     }

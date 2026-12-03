@@ -1,8 +1,8 @@
 package network.messages.message_types;
 
-import network.messages.ClientMessage;
+import network.messages.InputMessage;
 
 public record StartGameMessage(
         int gameMode,
         int hostId
-) implements ClientMessage {}
+) implements InputMessage {}

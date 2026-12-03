@@ -1,11 +1,13 @@
 package use_case.set_check;
 
+import network.messages.InputMessage;
+
 import java.util.ArrayList;
 
 /**
  * Input data from the controller to the use case.
  */
-public class SetCheckInputData {
+public class SetCheckInputData implements InputMessage {
 
     /**
      * The cards chosen by player on the field.
