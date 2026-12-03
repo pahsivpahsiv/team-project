@@ -24,7 +24,7 @@ public class NoSetsInteractor implements NoSetsInputBoundary {
     }
 
     @Override
-    public void execute(ArrayList<Integer> inputData) {
+    public void execute(NoSetsInputData inputData) {
         boolean flag = true;
         outerloop:
         for (int i : inputData) {
