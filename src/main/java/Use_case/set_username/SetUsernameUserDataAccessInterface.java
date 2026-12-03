@@ -1,4 +1,4 @@
-package use_case.SetUsername;
+package use_case.set_username;
 import entity.Player;
 
 public interface SetUsernameUserDataAccessInterface {
