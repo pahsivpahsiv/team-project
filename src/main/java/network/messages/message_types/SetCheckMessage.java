@@ -2,9 +2,12 @@ package network.messages.message_types;
 
 import network.messages.InputMessage;
 
-import java.util.List;
+import java.util.ArrayList;
 
 public record SetCheckMessage(
-        List<Integer> cardIds,
-        List<Integer> fieldPositions
+        ArrayList<Integer> cardIds,
+        int playerId,
+        String errorMessage,
+        int score,
+        ArrayList<Integer> field
 ) implements InputMessage {}
