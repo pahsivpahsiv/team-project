@@ -19,6 +19,7 @@ public class StartGamePresenter
         StartGameState state = startGameViewModel.getState();
 
         state.setMode(outputData.mode());
+        state.setPlayerMode(outputData.playerMode());
         state.setStatus(outputData.status());
         state.setTime(outputData.time());
         state.setField(outputData.field());

@@ -32,6 +32,7 @@ public class StartGameInteractor
         StartGameOutputData outputData =
                 new StartGameOutputData(
                         gameState.getMode(),
+                        gameState.getPlayerMode(),
                         gameState.getStatus(),
                         gameState.getTime(),
                         gameState.getCardStuff().getField()

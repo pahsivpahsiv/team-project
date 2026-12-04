@@ -8,6 +8,7 @@ import java.util.ArrayList;
 
 public record StartGameOutputData(
         GameState.GameMode mode,
+        GameState.PlayerMode playerMode,
         GameState.GameStatus status,
         long time,
         List<Integer> field
