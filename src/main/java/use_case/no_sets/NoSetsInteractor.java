@@ -1,25 +1,31 @@
 package use_case.no_sets;
 
 import entity.CardStuff;
+import entity.GameState;
+import network.server.outputs.ServerOutputBoundary;
 
 import java.util.ArrayList;
+
+import static network.messages.MessageType.NO_SETS_RETURN;
 
 /**
  * The No Sets Interactor.
  */
 public class NoSetsInteractor implements NoSetsInputBoundary {
-    private final NoSetsOutputBoundary noSetsPresenter;
+    private final ServerOutputBoundary noSetsPresenter;
     private final CardStuff cardStuff;
     private final SetCheckerStrategy setChecker;
 
-    public NoSetsInteractor (NoSetsOutputBoundary noSetsPresenter, CardStuff cardStuff, SetCheckerStrategy setChecker) {
+    public NoSetsInteractor (ServerOutputBoundary noSetsPresenter, GameState gameState,
+                             SetCheckerStrategy setChecker) {
         this.noSetsPresenter = noSetsPresenter;
-        this.cardStuff = cardStuff;
+        this.cardStuff = gameState.getCardStuff();
         this.setChecker = setChecker;
     }
 
     @Override
-    public void execute(ArrayList<Integer> inputData) {
+    public void execute(NoSetsInputData data) {
+        var inputData = data.inputData();
         boolean flag = true;
         outerloop:
         for (int i : inputData) {
@@ -37,7 +43,7 @@ public class NoSetsInteractor implements NoSetsInputBoundary {
                     ids.add(k);
                     boolean result = setChecker.checkSet(ids);
 
-                    if (!result) {
+                    if (result) {
                         noSetsPresenter.prepareFailView("There is a set on the field.");
                         flag = false;
                         break outerloop;
@@ -50,9 +56,9 @@ public class NoSetsInteractor implements NoSetsInputBoundary {
             ArrayList<Integer> newField = cardStuff.expandField();
             ArrayList<Integer> newCards = new ArrayList<>(newField);
             newCards.removeAll(removeField);
-            NoSetsOutputData outputData = new NoSetsOutputData(newField, newCards);
+            SetsOutputData outputData = new SetsOutputData(newField, newCards);
 
-            noSetsPresenter.prepareSuccessView(outputData);
+            noSetsPresenter.prepareSuccessView(NO_SETS_RETURN, outputData);
         }
     }
 }
