@@ -52,7 +52,7 @@ public class SetCheckInteractorTest {
             assertNotNull(presenter.successData);
             assertNull(presenter.failMessage);
             assertEquals(1, gameState.getPlayer(1).getScore());
-            assertEquals(3, presenter.successData.getAdded().size());
+            assertEquals(3, presenter.successData.added().size());
         } else {
             assertNotNull(presenter.failMessage);
             assertNull(presenter.successData);

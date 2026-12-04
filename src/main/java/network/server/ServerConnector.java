@@ -1,5 +1,9 @@
 package network.server;
 
+import network.server.inputs.ServerSocketReceiver;
+import network.server.outputs.ServerPresenter;
+import network.shared.GameQueue;
+
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -18,8 +22,12 @@ public class ServerConnector implements Runnable {
     private final ServerSocket listener;
     private final List<Thread> connections;
     private final GameQueue queue;
-    public ServerConnector(GameQueue queue){
+    private final int playerId;
+    private final ServerPresenter presenter; // TODO: TEMP
+    public ServerConnector(GameQueue queue, int playerId, ServerPresenter presenter){
         this.queue = queue;
+        this.playerId = playerId;
+        this.presenter = presenter; // TODO: TEMP
         this.connections = new ArrayList<Thread>();
         try {
             this.listener = new ServerSocket(5000);
@@ -36,9 +44,10 @@ public class ServerConnector implements Runnable {
                 /* ServerSocketReceiver is a runnable that listens for client inputs.
                  * Consider using an ExecutorService rather than manually creating threads.
                  */
-                Thread t = new Thread(new ServerSocketReceiver(socket,queue));
+                Thread t = new Thread(new ServerSocketReceiver(socket,queue,playerId));
                 t.start();
                 connections.add(t);
+                presenter.addPlayer(0, socket); // TODO: TEMP
                 System.out.println("(ServerConnector) Connection Successful: " + socket.toString());
             } catch (IOException e) {
                 throw new RuntimeException(e);

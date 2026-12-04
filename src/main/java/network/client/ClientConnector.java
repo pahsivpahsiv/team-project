@@ -3,6 +3,7 @@ package network.client;
 import network.client.inputs.ClientEntryPoint;
 import network.client.inputs.ClientSocketReceiver;
 import network.client.outputs.ClientSocketBroadcaster;
+import network.shared.GameQueue;
 
 import java.io.IOException;
 import java.net.Socket;
@@ -43,18 +44,21 @@ public class ClientConnector {
                 new SocketConnector(host, port)
         );
         try {
+            System.out.println("(ClientConnector) Connecting to host.");
             socket = future.get();
+            System.out.println("(ClientConnector) Connection successful.");
         } finally {
             executor.shutdown();
         }
     }
 
     /**
-     * Remember to send PlayerConnected over the network.
+     * Fetches the broadcaster.
      * @return
      * @throws IOException
      */
     public ClientSocketBroadcaster getBroadCaster() throws IOException{
+        System.out.println("(ClientConnector) Fetching broadcaster.");
         return new ClientSocketBroadcaster(socket);
     }
 
@@ -64,7 +68,8 @@ public class ClientConnector {
      * @return
      * @throws IOException
      */
-    public ClientSocketReceiver getReceiver(ClientEntryPoint destination) throws IOException {
+    public ClientSocketReceiver getReceiver(GameQueue destination) throws IOException {
+        System.out.println("(ClientConnector) Fetching receiver.");
         return new ClientSocketReceiver(socket, destination);
     }
 }

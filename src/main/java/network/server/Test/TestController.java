@@ -1,11 +1,20 @@
 package network.server.Test;
 
-import interface_adapters.ControllerInterface;
-import network.messages.ClientMessage;
+import network.messages.NetworkMessage;
+import network.server.outputs.ServerOutputBoundary;
 
-public class TestController implements ControllerInterface {
-    @Override
-    public void execute(ClientMessage input) {
-        System.out.println("(TestController) Successfully Executed. Message:" + ((TestMessage)input).body());
+import static network.messages.MessageType.TEST_RETURN_MESSAGE;
+
+
+public class TestController {
+    private final ServerOutputBoundary exit;
+
+    public TestController(ServerOutputBoundary exit) {
+        this.exit = exit;
+    }
+
+    public void execute(NetworkMessage input) {
+        System.out.println("(TestController) Successfully Executed. Message: " + ((TestMessage)input).body());
+        exit.prepareSuccessView(TEST_RETURN_MESSAGE, input);
     }
 }

@@ -13,13 +13,11 @@ import java.net.Socket;
 public abstract class SocketReceiver implements Runnable {
     private final BufferedReader in;
     private final Socket socket;
-    private final MessageDestination endPoint;
-    public SocketReceiver(Socket socket, MessageDestination endPoint) throws IOException {
+    public SocketReceiver(Socket socket) throws IOException {
         this.socket = socket;
         this.in = new BufferedReader(
                 new InputStreamReader(socket.getInputStream())
         );
-        this.endPoint = endPoint;
     }
 
     @Override
@@ -28,7 +26,7 @@ public abstract class SocketReceiver implements Runnable {
             String message;
             while ((message = in.readLine()) != null) {
                 // readLine() returns null when connection terminates, otherwise blocks until input
-                endPoint.incomingMessage(message);
+                send(message);
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -40,4 +38,6 @@ public abstract class SocketReceiver implements Runnable {
             }
         }
     }
+    protected abstract void send(String message);
+
 }

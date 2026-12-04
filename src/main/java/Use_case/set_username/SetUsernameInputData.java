@@ -1,6 +1,8 @@
 package use_case.set_username;
 
-public class SetUsernameInputData {
+import network.messages.NetworkMessage;
+
+public class SetUsernameInputData implements NetworkMessage {
 
     private String username;
 

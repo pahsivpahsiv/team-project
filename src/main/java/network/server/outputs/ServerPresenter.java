@@ -1,23 +1,19 @@
 package network.server.outputs;
 
-import network.messages.ClientMessage;
+import network.messages.NetworkMessage;
 import network.messages.NetworkRequest;
-import network.messages.message_types.MessageType;
+import network.messages.MessageType;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.Socket;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
  * Point of entry to Server Outputs.
  * Should be called by Server-side Presenters.
- * TODO: Figure out what this class even needs.
- * TODO: Implement this class.
  */
 public class ServerPresenter implements ServerOutputBoundary {
     private final Map<Integer,ServerSocketBroadcaster> playerList;
@@ -29,6 +25,7 @@ public class ServerPresenter implements ServerOutputBoundary {
 
     /**
      * Adds a player's connection.
+     * IF THIS METHOD NEEDS TO BE ACCESSED ON A SEPARATE THREAD, A CONCURRENCY MAP IS NEEDED.
      * @param playerId
      * @param socket
      * @return 0 means success, -1 means key already exists
@@ -40,22 +37,29 @@ public class ServerPresenter implements ServerOutputBoundary {
             // TODO: Handle the case where key already exists?
         } else {
             playerList.put(playerId, new ServerSocketBroadcaster(socket));
+            System.out.println("(Server Presenter) Player added. ID: " + playerId);
             return 0;
         }
     }
     @Override
-    public void present(MessageType type, ClientMessage message) {
+    public void prepareSuccessView(MessageType type, NetworkMessage message) {
         NetworkRequest request = compose(type, message);
         broadcast(request);
     }
-    private NetworkRequest compose(MessageType type, ClientMessage message){
+    @Override
+    public void prepareFailView(String errorMessage) {
+        // TODO: Figure out failure
+        //NetworkRequest request = compose(type, message);
+        //broadcast(request);
+    }
+    private NetworkRequest compose(MessageType type, NetworkMessage message){
         JsonNode data = mapper.valueToTree(message);
         long time = System.nanoTime();
-        // TODO: Decide what to do with id here (replace with server id? 0?)
-        return new NetworkRequest(0,time,type,data);
+        return new NetworkRequest(time,type,data);
     }
     private void broadcast(NetworkRequest request){
         for (ServerSocketBroadcaster broadcaster : playerList.values()) {
+            System.out.println("(Server Presenter) Broadcasting to player: " + broadcaster.toString());
             broadcaster.send(request);
         }
     }

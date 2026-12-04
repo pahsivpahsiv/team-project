@@ -21,6 +21,10 @@ public class StartGameInteractor
         this.gameStateAccess = gameStateAccess;
     }
 
+    /**
+     * TODO: I don't think InputData should have a list of players. I think that's the interactor's job.
+     * @param inputData
+     */
     @Override
     public void execute(StartGameInputData inputData) {
 

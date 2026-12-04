@@ -1,7 +1,5 @@
 package use_case.set_check;
 
-import java.util.ArrayList;
-
 public interface SetCheckInputBoundary {
 
     /**
