@@ -1,0 +1,11 @@
+The UI system mostly just relies on Swing. In terms of Swing's basic object types:
+JFrame - Application window. Represented by our AppBuilder.
+JComponent - A basic type of Swing object with child/parent hierarchy relationships.
+JComponent -> JPanel - Building block object, can be blank or otherwise. Used by the majority of our UI operations.
+JComponent -> JButton - Button object, receives input and performs Actions (lambda-style listeners)
+JComponent -> JLabel - Label object, only used to display text in our case
+GridBagLayout - The most common kind of layout that we use in this project. Flexible grid style, look at UIPartition.
+
+We also use the following:
+MenuGrafters - See doc-ui-menugrafters and IMenuGrafter.
+FlatLaf - FlatLaf has a number of themes, this is what allows us to run dark mode.

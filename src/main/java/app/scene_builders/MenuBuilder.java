@@ -45,6 +45,13 @@ public class MenuBuilder implements ISceneBuilder {
         return this;
     }
 
+    public MenuBuilder addTitle(){
+        var title = new JLabel("SET");
+        screenRegions.get(1).add(title);
+
+        return this;
+    }
+
     /**
      * Adds the basic menu control flow buttons (including start/exit game)
      * @return
@@ -76,6 +83,7 @@ public class MenuBuilder implements ISceneBuilder {
     public JPanel builderSequence() {
         return this
                 .addScreenRegions()
+                .addTitle()
                 .addControlFlow()
                 .build();
     }

@@ -1,0 +1,6 @@
+Menu Grafters are a way of quickly pasting complex UI structures that need to be reused in multiple places.
+The relevant documentation can be found in IMenuGrafter. To list the current implementations:
+MGButtonGroup: A group of buttons. Can be set up in a variety of ways depending on layout, but broadly it just creates
+a line of buttons, horizontal or vertical.
+MGSetCard: A card on the Set field. Listens to mouse input and includes some hooks to the perspective hover logic in
+TheForce.
