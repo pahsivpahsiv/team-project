@@ -1,10 +1,12 @@
 package use_case.start_game;
 
 import entity.GameState;
+import network.messages.NetworkMessage;
+
 import java.util.List;
 import java.util.ArrayList;
 
-public class StartGameOutputData {
+public class StartGameOutputData implements NetworkMessage {
 
     private final GameState.GameMode mode;
     private final GameState.GameStatus status;

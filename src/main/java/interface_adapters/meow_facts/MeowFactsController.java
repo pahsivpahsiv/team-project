@@ -1,27 +1,23 @@
 package interface_adapters.meow_facts;
 
-import interface_adapters.ControllerInterface;
-import network.messages.ClientMessage;
-import use_case.meow_facts.MeowFactsInputBoundary;
+import interface_adapters.clientout.NetworkInputBoundary;
+import network.messages.MessageType;
 
 /**
  * The controller for the Meow Facts use case.
  */
-public class MeowFactsController implements ControllerInterface {
+public class MeowFactsController {
 
-    private final MeowFactsInputBoundary interactor;
+    private final NetworkInputBoundary networkInputBoundary;
 
-
-    public MeowFactsController(MeowFactsInputBoundary interactor) {
-
-        this.interactor = interactor;
+    public MeowFactsController(
+            NetworkInputBoundary networkInputBoundary) {
+        this.networkInputBoundary = networkInputBoundary;
     }
 
-    /**
-     * Ends the game early. Called when the player clicks "End game".
-     */
-    @Override
-    public void execute(ClientMessage input) {
-        interactor.execute();
+    public void execute() {
+        networkInputBoundary.sendMessage(
+                MessageType.MEOW_FACTS, null);
     }
+
 }

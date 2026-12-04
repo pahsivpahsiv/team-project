@@ -1,7 +1,7 @@
 package network.server.outputs;
 
-import network.messages.ClientMessage;
-import network.messages.message_types.MessageType;
+import network.messages.NetworkMessage;
+import network.messages.MessageType;
 
 import java.io.IOException;
 import java.net.Socket;
@@ -11,6 +11,7 @@ import java.net.Socket;
  * TODO: Figure out what we need.
  */
 public interface ServerOutputBoundary {
-    void present(MessageType type, ClientMessage message);
+    void prepareSuccessView(MessageType type, NetworkMessage message);
+    void prepareFailView(String errorMessage);
     int addPlayer(int playerId, Socket socket) throws IOException;
 }

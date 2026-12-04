@@ -5,5 +5,5 @@ package use_case.end_game;
  */
 public interface EndGameInputBoundary {
 
-    void endGame(int id);
+    void execute(int id);
 }

@@ -17,9 +17,9 @@ public class EndGamePresenter implements EndGameOutputBoundary {
     @Override
     public void prepareSuccessView(EndGameOutputData outputData) {
         EndGameState state = endGameViewModel.getState();
-        state.setId(outputData.getId());
-        state.setScore(outputData.getScore());
-        state.setTimePlayed(outputData.getTimePlayed());
+        state.setId(outputData.id());
+        state.setScore(outputData.score());
+        state.setTimePlayed(outputData.timePlayed());
         state.setErrorMessage(null);
         endGameViewModel.notifyStateChanged();
     }

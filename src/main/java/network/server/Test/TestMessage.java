@@ -1,6 +1,6 @@
 package network.server.Test;
 
-import network.messages.ClientMessage;
+import network.messages.NetworkMessage;
 
-public record TestMessage(String body) implements ClientMessage {
+public record TestMessage(String body) implements NetworkMessage {
 }

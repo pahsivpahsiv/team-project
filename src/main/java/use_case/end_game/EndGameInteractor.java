@@ -2,6 +2,8 @@ package use_case.end_game;
 
 import entity.GameState;
 import entity.Player;
+import network.messages.MessageType;
+import network.server.outputs.ServerOutputBoundary;
 
 /**
  * Lets a player stop the current game early
@@ -9,18 +11,18 @@ import entity.Player;
  */
 public class EndGameInteractor implements EndGameInputBoundary {
 
-    private final EndGameOutputBoundary endGamePresenter;
+    private final ServerOutputBoundary endGamePresenter;
     private final GameState gameState;
 
     public EndGameInteractor(
-            EndGameOutputBoundary endGamePresenter,
+            ServerOutputBoundary endGamePresenter,
             GameState gameState) {
         this.endGamePresenter = endGamePresenter;
         this.gameState = gameState;
     }
 
     @Override
-    public void endGame(int id) {
+    public void execute(int id) {
         if (gameState.getStatus() == GameState.GameStatus.ENDED) {
             endGamePresenter.prepareFailView("The game has already ended.");
             return;
@@ -34,6 +36,6 @@ public class EndGameInteractor implements EndGameInputBoundary {
                 player.getScore(),
                 gameState.getTime());
 
-        endGamePresenter.prepareSuccessView(outputData);
+        endGamePresenter.prepareSuccessView(MessageType.EARLY_END_GAME_RETURN, outputData);
     }
 }

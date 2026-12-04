@@ -1,4 +1,6 @@
 package use_case.meow_facts;
 
-public record MeowFactsOutputData(String body) {
+import network.messages.NetworkMessage;
+
+public record MeowFactsOutputData(String body) implements NetworkMessage {
 }

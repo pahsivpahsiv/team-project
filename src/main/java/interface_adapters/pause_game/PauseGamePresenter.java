@@ -19,7 +19,7 @@ public class PauseGamePresenter implements PauseGameOutputBoundary {
     public void prepareSuccessView(PauseGameOutputData outputData) {
         PauseGameState state = pauseGameViewModel.getState();
 
-        state.setStatus(outputData.getStatus());
+        state.setStatus(outputData.status());
         state.setErrorMessage(null);
 
         pauseGameViewModel.notifyStateChanged();
