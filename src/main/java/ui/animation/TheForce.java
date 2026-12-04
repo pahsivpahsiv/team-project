@@ -12,9 +12,6 @@ import java.awt.*;
  * nudge and shadow) by {@link TiltedCard}.
  */
 public class TheForce {
-    private TheForce() {
-    }
-
     /**
      * Moves a levitated component so its top-left lands on {@code end}.
      */
