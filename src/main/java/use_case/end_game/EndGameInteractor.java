@@ -22,14 +22,20 @@ public class EndGameInteractor implements EndGameInputBoundary {
     }
 
     @Override
-    public void execute(int id) {
+    public void execute(EndGameInputData inputData) {
         if (gameState.getStatus() == GameState.GameStatus.ENDED) {
             endGamePresenter.prepareFailView("The game has already ended.");
             return;
         }
 
+        // The id now arrives over the network, so check it before changing anything.
+        Player player = gameState.getPlayer(inputData.id());
+        if (player == null) {
+            endGamePresenter.prepareFailView("Unknown player.");
+            return;
+        }
+
         gameState.setStatus(GameState.GameStatus.ENDED);
-        Player player = gameState.getPlayer(id);
 
         EndGameOutputData outputData = new EndGameOutputData(
                 player.getId(),
