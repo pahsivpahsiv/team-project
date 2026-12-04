@@ -1,0 +1,9 @@
+Animations in UI are driven by Tweens (as in the phrase "in-between"). Think of these as timed instructions that drive
+objects to behave in certain (useful) ways over time.
+
+Tweens drive motion and object scale. This is done through the class called TheForce, a helper that details how
+movement should be administered. This is intended to simplify using animation in the rest of the UI.
+
+Since we have a rigid UI structure defined through our Partition system (which is very useful for layout, not-so-useful
+for flashy animations), whenever we run a Tween-based motion (or a card hover), we place a ghost object in place of the
+moved object and pop it onto a floating layer that allows us to manipulate it freely.
