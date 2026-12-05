@@ -5,7 +5,6 @@ import entity.GameState;
 import entity.Player;
 import use_case.no_sets.NormalSetChecker;
 import use_case.no_sets.SetCheckerStrategy;
-import use_case.no_sets.SetsOutputData;
 
 import java.util.ArrayList;
 
