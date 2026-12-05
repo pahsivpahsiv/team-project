@@ -3,6 +3,8 @@ package ui.components;
 import app.ImageService;
 import ui.IMenuGrafter;
 import ui.SVGPanel;
+import ui.Tilt3D;
+import ui.animation.TheForce;
 import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
@@ -12,16 +14,23 @@ import javax.swing.*;
 import javax.swing.border.BevelBorder;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.EventListener;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
     public static class Params {
         public int[] setParameters;
+        public Consumer<Point> onMouseEnter;
+        public Consumer<Point> onMouseExit;
+        public Consumer<Point> onClick;
     }
 
     @Override
@@ -40,23 +49,80 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
 
         JPanel card = new JPanel();
         card.setBorder(new BevelBorder(BevelBorder.LOWERED, Color.GRAY, Color.WHITE));
+        setupListeners(parent, card, params);
 
-        UIPartition cardPartition = new UIPartition(card, UIPartitionConstants.get3x3(), UIPartition.ImageType.SVG);
-        ((SVGPanel)cardPartition.map.get(CENTER.getCode())).setDocument( // TODO: avoid this cast
-            ImageService.getCardImage(3, Color.red, Color.red) // TODO: input the actual image and color
-        );
-        ((SVGPanel)cardPartition.map.get(CENTER.getCode())).color = Color.RED;
-        ((SVGPanel)cardPartition.map.get(CENTER.getCode())).renderingHints =
-                new RenderingHints(new HashMap<>(Map.of(
-                RenderingHints.KEY_ANTIALIASING,
-                RenderingHints.VALUE_ANTIALIAS_ON,
-                RenderingHints.KEY_STROKE_CONTROL,
-                RenderingHints.VALUE_STROKE_DEFAULT,
-                        RenderingHints.KEY_DITHERING,
-                        RenderingHints.VALUE_DITHER_ENABLE)));
+        UIPartition cardPartition = new UIPartition(card, get3x3(), UIPartition.ImageType.SVG);
+
+        // TODO: make this better and/or use a helper
+        int[] componentSegments = switch(params.setParameters[1]){
+            case 1 -> new int[] {CENTER.getCode()};
+            case 2 -> new int[] {N.getCode(), S.getCode()};
+            case 3 -> new int[] {N.getCode(), CENTER.getCode(), S.getCode()};
+            default -> throw new IllegalStateException("Unexpected value of param 1: " + params.setParameters[1]);
+        };
+
+        Color col = switch(params.setParameters[2]){
+            case 1 -> Color.red;
+            case 2 -> Color.blue;
+            case 3 -> Color.green;
+            default -> throw new IllegalStateException("Unexpected value of param 2: " + params.setParameters[2]);
+        };
+
+        for (int i : componentSegments) {
+            ((SVGPanel)cardPartition.map.get(i)).setDocument( // TODO: avoid this cast
+                    ImageService.getCardImage(params.setParameters[0], col, col) // TODO: input the actual image and color
+            );
+        }
+
+        // TODO: remove this, it does nothing
+//        ((SVGPanel)cardPartition.map.get(CENTER.getCode())).color = Color.RED;
+//        ((SVGPanel)cardPartition.map.get(CENTER.getCode())).renderingHints =
+//                new RenderingHints(new HashMap<>(Map.of(
+//                RenderingHints.KEY_ANTIALIASING,
+//                RenderingHints.VALUE_ANTIALIAS_ON,
+//                RenderingHints.KEY_STROKE_CONTROL,
+//                RenderingHints.VALUE_STROKE_DEFAULT,
+//                RenderingHints.KEY_DITHERING,
+//                RenderingHints.VALUE_DITHER_ENABLE)));
         cardPartition.map.get(CENTER.getCode()).revalidate();
         cardPartition.map.get(CENTER.getCode()).repaint();
 
         parent.add(card, constraints);
+    }
+
+    private void setupListeners(JComponent target, JPanel card, Params p) {
+        MouseAdapter mouse = new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (p.onClick != null) p.onClick.accept(e.getPoint());
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (p.onMouseEnter != null) p.onMouseEnter.accept(e.getPoint());
+                updateTilt(target, card, e.getPoint());
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                if (p.onMouseExit != null) p.onMouseExit.accept(e.getPoint());
+                TheForce.easeTiltTo(target, 0, 0, 0.2f); // settle back to flat
+            }
+
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                updateTilt(target, card, e.getPoint());
+            }
+        };
+        card.addMouseListener(mouse);
+        card.addMouseMotionListener(mouse);
+    }
+
+    /**
+     * The whole cell floats and tilts (not just the card inside it), so the mouse position has to be relative to it
+     */
+    private void updateTilt(JComponent target, JPanel card, Point point) {
+        Point cellPoint = SwingUtilities.convertPoint(card, point, target);
+        TheForce.tiltTo(target, cellPoint, Tilt3D.DEFAULT_MAX_TILT);
     }
 }

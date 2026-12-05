@@ -1,7 +1,7 @@
-
 package use_case.pause_game;
 
 import entity.GameState;
+import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 
 public class PauseGameInteractor implements PauseGameInputBoundary {
@@ -16,20 +16,29 @@ public class PauseGameInteractor implements PauseGameInputBoundary {
         this.gameState = gameState;
     }
 
-
     @Override
-    public void pause() {
+    public void execute(PauseGameInputData inputData) {
+        if (inputData == null || inputData.action() == null) {
+            pauseGamePresenter.prepareFailView("Invalid game action.");
+            return;
+        }
+
+        switch (inputData.action()) {
+            case PAUSE -> pause();
+            case RESUME -> resume();
+        }
+    }
+
+    private void pause() {
         if (gameState.getStatus() == GameState.GameStatus.ENDED) {
             pauseGamePresenter.prepareFailView(
-                    "Cannot pause a game that has ended."
-            );
+                    "Cannot pause a game that has ended.");
             return;
         }
 
         if (gameState.getStatus() == GameState.GameStatus.PAUSED) {
             pauseGamePresenter.prepareFailView(
-                    "The game is already paused."
-            );
+                    "The game is already paused.");
             return;
         }
 
@@ -38,22 +47,20 @@ public class PauseGameInteractor implements PauseGameInputBoundary {
         PauseGameOutputData outputData =
                 new PauseGameOutputData(gameState.getStatus());
 
-        //pauseGamePresenter.prepareSuccessView(outputData);
+        pauseGamePresenter.prepareSuccessView(
+                MessageType.PAUSE_GAME_RETURN, outputData);
     }
 
-    @Override
-    public void resume() {
+    private void resume() {
         if (gameState.getStatus() == GameState.GameStatus.ENDED) {
             pauseGamePresenter.prepareFailView(
-                    "Cannot resume a game that has ended."
-            );
+                    "Cannot resume a game that has ended.");
             return;
         }
 
         if (gameState.getStatus() == GameState.GameStatus.PLAYING) {
             pauseGamePresenter.prepareFailView(
-                    "The game is already playing."
-            );
+                    "The game is already playing.");
             return;
         }
 
@@ -62,6 +69,7 @@ public class PauseGameInteractor implements PauseGameInputBoundary {
         PauseGameOutputData outputData =
                 new PauseGameOutputData(gameState.getStatus());
 
-        //pauseGamePresenter.prepareSuccessView(outputData);
+        pauseGamePresenter.prepareSuccessView(
+                MessageType.PAUSE_GAME_RETURN, outputData);
     }
 }

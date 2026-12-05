@@ -14,6 +14,8 @@ import use_case.set_username.SetUsernameInputData;
 import use_case.set_username.SetUsernameOutputData;
 import use_case.start_game.StartGameInputData;
 import use_case.start_game.StartGameOutputData;
+import use_case.pause_game.PauseGameInputData;
+import use_case.pause_game.PauseGameOutputData;
 
 /**
  * Stores information on all types of NetworkRequests and the ClientMessages they contain.
@@ -28,6 +30,9 @@ public enum MessageType{
 
     START_GAME(StartGameInputData.class),
     START_GAME_RETURN(StartGameOutputData.class),
+
+    PAUSE_GAME(PauseGameInputData.class),
+    PAUSE_GAME_RETURN(PauseGameOutputData.class),
 
     MEOW_FACTS(null),
     MEOW_FACTS_RETURN(MeowFactsOutputData.class),
