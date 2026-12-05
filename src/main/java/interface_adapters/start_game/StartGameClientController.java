@@ -1,6 +1,9 @@
 package interface_adapters.start_game;
 
+import entity.GameState;
 import interface_adapters.clientout.NetworkInputBoundary;
+import network.messages.MessageType;
+import use_case.start_game.StartGameInputData;
 
 public class StartGameClientController {
 
@@ -11,17 +14,11 @@ public class StartGameClientController {
         this.networkInputBoundary = networkInputBoundary;
     }
 
-    /**
-     * TODO: Fix this.
-     * @param gameMode
-     * @param hostId
-     */
-    public void execute(int gameMode, int hostId) {
+    public void execute(GameState.GameMode mode) {
+        StartGameInputData inputData =
+                new StartGameInputData(mode);
 
-//        StartGameInputData message =
-//                new StartGameInputData(gameMode, hostId);
-//
-//        networkInputBoundary.sendMessage(
-//                MessageType.START_GAME, message);
+        networkInputBoundary.sendMessage(
+                MessageType.START_GAME, inputData);
     }
 }

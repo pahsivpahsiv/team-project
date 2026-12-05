@@ -1,10 +1,17 @@
 package UnitTest;
 
+import entity.CardStuff;
 import entity.GameState;
 import entity.Player;
+import network.messages.MessageType;
+import network.messages.NetworkMessage;
+import network.server.outputs.ServerOutputBoundary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.start_game.*;
+
+import java.net.Socket;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,220 +19,234 @@ class StartGameInteractorTest {
 
     private StartGameInteractor interactor;
     private FakePresenter presenter;
-    private FakeGameStateAccess gameStateAccess;
+    private GameState gameState;
+    private CardStuff cardStuff;
     private Player player;
 
     @BeforeEach
     void setUp() {
         presenter = new FakePresenter();
-        gameStateAccess = new FakeGameStateAccess();
+        player = new Player("Player1", 1);
+        cardStuff = new CardStuff();
+
+        gameState = new GameState(
+                cardStuff,
+                GameState.GameMode.SET,
+                new Player[]{player});
+
+        gameState.setPlayerMode(
+                GameState.PlayerMode.SINGLE_PLAYER);
 
         interactor = new StartGameInteractor(
-                presenter, gameStateAccess);
-
-        player = new Player("Player1", 1);
+                presenter, gameState);
     }
 
     @Test
     void testStartNormalSet() {
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET,
-                new Player[]{player}));
-
-        assertNotNull(gameStateAccess.gameState);
-        assertEquals(GameState.GameMode.SET,
-                gameStateAccess.gameState.getMode());
-        assertNotNull(presenter.outputData);
-        assertNull(presenter.errorMessage);
+        gameState.setMode(GameState.GameMode.ANTI_SET);
+        assertSuccessfulMode(GameState.GameMode.SET);
     }
 
     @Test
     void testStartAntiSet() {
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.ANTI_SET,
-                new Player[]{player}));
-
-        assertEquals(GameState.GameMode.ANTI_SET,
-                gameStateAccess.gameState.getMode());
+        assertSuccessfulMode(GameState.GameMode.ANTI_SET);
     }
 
     @Test
     void testStartGhostSet() {
+        assertSuccessfulMode(GameState.GameMode.GHOST_SET);
+    }
+
+    @Test
+    void testOverrideGameMode() {
         interactor.execute(new StartGameInputData(
-                GameState.GameMode.GHOST_SET,
-                new Player[]{player}));
+                GameState.GameMode.ANTI_SET));
+
+        interactor.execute(new StartGameInputData(
+                GameState.GameMode.GHOST_SET));
 
         assertEquals(GameState.GameMode.GHOST_SET,
-                gameStateAccess.gameState.getMode());
+                gameState.getMode());
+
+        assertEquals(GameState.GameMode.GHOST_SET,
+                presenter.outputData.mode());
     }
 
     @Test
-    void testInitialGameState() {
+    void testPreserveExistingCards() {
+        var originalField =
+                new ArrayList<>(cardStuff.getField());
+
+        var originalDeck =
+                new ArrayList<>(cardStuff.getDeck());
+
         interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET,
-                new Player[]{player}));
+                GameState.GameMode.ANTI_SET));
 
-        GameState gameState = gameStateAccess.gameState;
-
-        assertEquals(GameState.GameStatus.PLAYING,
-                gameState.getStatus());
-        assertEquals(0, gameState.getTime());
-        assertSame(player, gameState.getPlayer(1));
+        assertSame(cardStuff, gameState.getCardStuff());
+        assertEquals(originalField, cardStuff.getField());
+        assertEquals(originalDeck, cardStuff.getDeck());
     }
 
     @Test
-    void testInitialCards() {
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET,
-                new Player[]{player}));
-
-        assertEquals(12, gameStateAccess.gameState
-                .getCardStuff().getField().size());
-
-        assertEquals(69, gameStateAccess.gameState
-                .getCardStuff().getDeck().size());
-    }
-
-    @Test
-    void testFreshGameState() {
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET,
-                new Player[]{player}));
-
-        GameState firstGame = gameStateAccess.gameState;
-
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.ANTI_SET,
-                new Player[]{player}));
-
-        GameState secondGame = gameStateAccess.gameState;
-
-        assertNotSame(firstGame, secondGame);
-        assertNotSame(firstGame.getCardStuff(),
-                secondGame.getCardStuff());
-    }
-
-    @Test
-    void testResetScore() {
+    void testPreserveExistingPlayer() {
         player.incrementScore();
-        player.incrementScore();
-
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET,
-                new Player[]{player}));
-
-        assertEquals(0, player.getScore());
-    }
-
-    @Test
-    void testPreserveBestTime() {
         player.updateBestTime(100);
 
         interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET,
-                new Player[]{player}));
+                GameState.GameMode.ANTI_SET));
 
+        assertSame(player, gameState.getPlayer(1));
+        assertEquals(1, gameState.getPlayers().size());
+        assertEquals(1, player.getScore());
         assertEquals(100, player.getBestTime());
     }
 
     @Test
-    void testMultiplePlayers() {
-        Player secondPlayer = new Player("Player2", 2);
+    void testPreserveTimeAndStatus() {
+        gameState.setTime(50);
+        gameState.setStatus(GameState.GameStatus.PAUSED);
 
         interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET,
-                new Player[]{player, secondPlayer}));
+                GameState.GameMode.ANTI_SET));
 
-        assertSame(player,
-                gameStateAccess.gameState.getPlayer(1));
+        assertEquals(50, gameState.getTime());
+        assertEquals(GameState.GameStatus.PAUSED,
+                gameState.getStatus());
+    }
 
-        assertSame(secondPlayer,
-                gameStateAccess.gameState.getPlayer(2));
+    @Test
+    void testOutputData() {
+        gameState.setTime(50);
+        gameState.setStatus(GameState.GameStatus.PAUSED);
+
+        interactor.execute(new StartGameInputData(
+                GameState.GameMode.GHOST_SET));
+
+        assertNotNull(presenter.outputData);
+
+        assertEquals(GameState.GameMode.GHOST_SET,
+                presenter.outputData.mode());
+
+        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+                presenter.outputData.playerMode());
+
+        assertEquals(GameState.GameStatus.PAUSED,
+                presenter.outputData.status());
+
+        assertEquals(50, presenter.outputData.time());
+
+        assertEquals(cardStuff.getField(),
+                presenter.outputData.field());
+
+        assertEquals(MessageType.START_GAME_RETURN,
+                presenter.messageType);
+
+        assertNull(presenter.errorMessage);
+    }
+
+    @Test
+    void testPreserveSinglePlayerMode() {
+        gameState.setPlayerMode(
+                GameState.PlayerMode.SINGLE_PLAYER);
+
+        interactor.execute(new StartGameInputData(
+                GameState.GameMode.ANTI_SET));
+
+        assertEquals(GameState.GameMode.ANTI_SET,
+                gameState.getMode());
+
+        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+                gameState.getPlayerMode());
+
+        assertNotNull(presenter.outputData);
+
+        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+                presenter.outputData.playerMode());
+    }
+
+    @Test
+    void testPreserveMultiplayerMode() {
+        gameState.setPlayerMode(
+                GameState.PlayerMode.MULTIPLAYER);
+
+        interactor.execute(new StartGameInputData(
+                GameState.GameMode.GHOST_SET));
+
+        assertEquals(GameState.GameMode.GHOST_SET,
+                gameState.getMode());
+
+        assertEquals(GameState.PlayerMode.MULTIPLAYER,
+                gameState.getPlayerMode());
+
+        assertNotNull(presenter.outputData);
+
+        assertEquals(GameState.PlayerMode.MULTIPLAYER,
+                presenter.outputData.playerMode());
     }
 
     @Test
     void testNullInput() {
         interactor.execute(null);
-
-        assertFailure("Please select a game mode.");
+        assertFailure();
     }
 
     @Test
     void testMissingGameMode() {
-        interactor.execute(new StartGameInputData(
-                null, new Player[]{player}));
-
-        assertFailure("Please select a game mode.");
+        interactor.execute(new StartGameInputData(null));
+        assertFailure();
     }
 
-    @Test
-    void testNullPlayers() {
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET, null));
+    private void assertSuccessfulMode(GameState.GameMode mode) {
+        interactor.execute(new StartGameInputData(mode));
 
-        assertFailure("At least one player is required.");
+        assertEquals(mode, gameState.getMode());
+        assertNotNull(presenter.outputData);
+        assertEquals(mode, presenter.outputData.mode());
+
+        assertEquals(MessageType.START_GAME_RETURN,
+                presenter.messageType);
+
+        assertNull(presenter.errorMessage);
     }
 
-    @Test
-    void testEmptyPlayers() {
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET, new Player[]{}));
+    private void assertFailure() {
+        assertEquals("Please select a game mode.",
+                presenter.errorMessage);
 
-        assertFailure("At least one player is required.");
-    }
-
-    @Test
-    void testNullPlayer() {
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET,
-                new Player[]{null}));
-
-        assertFailure("Invalid player.");
-    }
-
-    @Test
-    void testDuplicatePlayerIds() {
-        Player secondPlayer = new Player("Player2", 1);
-
-        interactor.execute(new StartGameInputData(
-                GameState.GameMode.SET,
-                new Player[]{player, secondPlayer}));
-
-        assertFailure("Players cannot have duplicate IDs.");
-    }
-
-    private void assertFailure(String expectedMessage) {
-        assertEquals(expectedMessage, presenter.errorMessage);
         assertNull(presenter.outputData);
-        assertNull(gameStateAccess.gameState);
+        assertNull(presenter.messageType);
+
+        assertEquals(GameState.GameMode.SET,
+                gameState.getMode());
+
+        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+                gameState.getPlayerMode());
     }
 
     private static class FakePresenter
-            implements StartGameOutputBoundary {
+            implements ServerOutputBoundary {
 
         private StartGameOutputData outputData;
+        private MessageType messageType;
         private String errorMessage;
 
         @Override
         public void prepareSuccessView(
-                StartGameOutputData outputData) {
-            this.outputData = outputData;
+                MessageType type, NetworkMessage message) {
+
+            this.messageType = type;
+            this.outputData = (StartGameOutputData) message;
         }
 
         @Override
         public void prepareFailView(String errorMessage) {
             this.errorMessage = errorMessage;
         }
-    }
-
-    private static class FakeGameStateAccess
-            implements StartGameGameStateAccessInterface {
-
-        private GameState gameState;
 
         @Override
-        public void setGameState(GameState gameState) {
-            this.gameState = gameState;
+        public int addPlayer(int playerId, Socket socket) {
+            return 0;
         }
     }
 }
