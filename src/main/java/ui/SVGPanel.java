@@ -27,6 +27,15 @@ public class SVGPanel extends JPanel {
                 RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)));
     }
 
+    public SVGPanel(SVGDocument document, LayoutManager2 layout) {
+        this.document = document;
+        this.color = Color.BLACK;
+        this.renderingHints = new RenderingHints(new HashMap<>(Map.of(
+                RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON,
+                RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)));
+        this.setLayout(layout);
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);

@@ -44,15 +44,41 @@ public class AppBuilder implements IAppBuilder {
         return application;
     }
 
-
     /**
-     * Starts the game and loads the game scene
+     * Starts the game and enters the game scene
      */
     public void startGame(){
-        System.out.println("Started game!");
+        System.out.println("Started Game!");
         GameBuilder gameBuilder = new GameBuilder(this);
         // TODO: probably move this to a different class // use case
         SceneLoader.EnterScene(gameBuilder);
+    }
+
+    /**
+     * Creates a lobby and exposes a joinable link
+     */
+    public void createLobby(){
+        System.out.println("Created lobby!");
+        LobbyBuilder lobbyBuilder = new LobbyBuilder(this);
+        // TODO: probably move this to a different class // use case
+        SceneLoader.EnterScene(lobbyBuilder);
+    }
+
+    /**
+     * Joins a lobby from an input popup
+     */
+    public void joinLobby(String url){
+        // TODO: implement, probably change input data type
+    }
+
+    /**
+     * Leaves a joined lobby
+     */
+    public void leaveLobby(){
+        // TODO: implement
+
+        MenuBuilder menuBuilder = new MenuBuilder(this);
+        SceneLoader.EnterScene(menuBuilder);
     }
 
     /**
