@@ -1,9 +1,11 @@
 package app.scene_builders;
 
+import org.jetbrains.annotations.NotNull;
 import ui.MGHelpers;
 import ui.components.MGButtonGroup;
-import ui.components.MGSetCard;
+import ui.components.MGPopupDialog;
 import ui.layout.UIPartition;
+import ui.layout.UIPartitionConstants;
 
 import javax.swing.*;
 import java.awt.*;
@@ -63,15 +65,64 @@ public class MenuBuilder implements ISceneBuilder {
         {
             // TODO: ensure these have a consistent order, for some reason it's random!
             p.buttons = new HashMap<>(Map.of(
-                    "Start Game", MGHelpers.asAction(parent::startGame),
+                    "Create Lobby", MGHelpers.asAction(parent::createLobby),
+                    "Join Lobby", MGHelpers.asAction(this::joinLobbyPopup),
                     "Exit", MGHelpers.asAction(parent::exitGame),
-                    "Settings", MGHelpers.asAction(null) // TODO: add settings
+                    "Settings", MGHelpers.asAction(() -> {
+                        SettingsBuilder settingsBuilder = new SettingsBuilder(parent);
+                        SceneLoader.EnterScene(settingsBuilder);
+                    }) // TODO: add settings
             ));
 
             p.axis = BoxLayout.Y_AXIS;
         }));
 
         return this;
+    }
+
+    /**
+     * Creates a lobby popup where you can enter a code
+     */
+    private void joinLobbyPopup(){
+        JLayeredPane layeredPane = SwingUtilities.getRootPane(mainPanel).getLayeredPane();
+        JPanel layerPanel = getLayerPanel(layeredPane); // IntelliJ suggested splitting this so I did
+
+        UIPartition layerPartition = new UIPartition(layerPanel, UIPartitionConstants.get3x3(), UIPartition.ImageType.Default);
+        layerPartition.map.values().forEach(cell -> cell.setOpaque(false));
+        var center = layerPartition.map.get(UIPartitionConstants.CENTER.getCode());
+        MGPopupDialog popupDialog = new MGPopupDialog();
+        popupDialog.graft(center, MGHelpers.construct(new MGPopupDialog.Params(), x -> {
+            x.buttons = new HashMap<>(Map.of(
+                "Connect", MGHelpers.asAction(() -> parent.joinLobby(popupDialog.getInputString())),
+                    "Cancel", MGHelpers.asAction(() -> {
+                        layeredPane.remove(layerPanel);
+                        layeredPane.repaint();
+                    })
+            ));
+        }));
+
+        layeredPane.add(layerPanel, JLayeredPane.POPUP_LAYER);
+        layeredPane.revalidate();
+        layeredPane.repaint();
+    }
+
+    @NotNull
+    private static JPanel getLayerPanel(JLayeredPane layeredPane) {
+        JPanel layerPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+                super.paintComponent(g);
+            }
+        };
+        layerPanel.setOpaque(false);
+        layerPanel.setBackground(new Color(67, 67, 67, 100)); // TODO: replace magic numbers
+        layerPanel.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+        layerPanel.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+        // Dummy listener to stop buttons below from catching clicks
+        layerPanel.addMouseListener(new java.awt.event.MouseAdapter() {});
+        return layerPanel;
     }
 
     @Override
