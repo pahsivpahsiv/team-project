@@ -2,6 +2,8 @@ package use_case.regular_end_game;
 
 import entity.GameState;
 import entity.Player;
+import network.messages.MessageType;
+import network.server.outputs.ServerOutputBoundary;
 import use_case.no_sets.NormalSetChecker;
 import use_case.no_sets.SetCheckerStrategy;
 import use_case.set_check.AntiSetChecker;
@@ -14,11 +16,11 @@ import java.util.ArrayList;
  */
 public class RegularEndGameInteractor implements RegularEndGameInputBoundary {
 
-    private final RegularEndGameOutputBoundary regularEndGamePresenter;
+    private final ServerOutputBoundary regularEndGamePresenter;
     private final GameState gameState;
     private final SetCheckerStrategy setChecker;
 
-    public RegularEndGameInteractor(RegularEndGameOutputBoundary regularEndGamePresenter,
+    public RegularEndGameInteractor(ServerOutputBoundary regularEndGamePresenter,
                                     GameState gameState) {
         this(regularEndGamePresenter, gameState, checkerFor(gameState));
     }
@@ -26,7 +28,7 @@ public class RegularEndGameInteractor implements RegularEndGameInputBoundary {
     /**
      * Creates the interactor with a specific set checker (used by tests).
      */
-    public RegularEndGameInteractor(RegularEndGameOutputBoundary regularEndGamePresenter,
+    public RegularEndGameInteractor(ServerOutputBoundary regularEndGamePresenter,
                                     GameState gameState,
                                     SetCheckerStrategy setChecker) {
         this.regularEndGamePresenter = regularEndGamePresenter;
@@ -41,14 +43,9 @@ public class RegularEndGameInteractor implements RegularEndGameInputBoundary {
             return;
         }
 
-        if (!gameState.getCardStuff().getDeck().isEmpty()) {
-            regularEndGamePresenter.prepareFailView("The deck still has cards.");
-            return;
-        }
-
-        ArrayList<Integer> field = gameState.getCardStuff().getField();
-        if (hasSetOnField(field, groupSize(gameState.getMode()))) {
-            regularEndGamePresenter.prepareFailView("There is still a set on the field.");
+        // This runs after every Set Check, so "not over yet" is the normal case,
+        // not an error: return quietly instead of sending every player a fail message.
+        if (!isGameOver()) {
             return;
         }
 
@@ -65,7 +62,18 @@ public class RegularEndGameInteractor implements RegularEndGameInputBoundary {
 
         RegularEndGameOutputData outputData = new RegularEndGameOutputData(
                 results, findWinners(players), gameState.getTime());
-        regularEndGamePresenter.prepareSuccessView(outputData);
+        regularEndGamePresenter.prepareSuccessView(MessageType.END_GAME_RETURN, outputData);
+    }
+
+    /**
+     * Returns whether the game is over: the deck is empty and no set is left on the field
+     */
+    private boolean isGameOver() {
+        // Checking the deck is instant, so do it first: for most of the game it isn't empty,
+        // and && then skips the slower search through every group on the field.
+        return gameState.getCardStuff().getDeck().isEmpty()
+                && !hasSetOnField(gameState.getCardStuff().getField(),
+                                  groupSize(gameState.getMode()));
     }
 
     /**

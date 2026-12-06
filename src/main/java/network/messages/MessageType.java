@@ -1,6 +1,7 @@
 package network.messages;
 
 import network.server.Test.TestMessage;
+import use_case.end_game.EndGameInputData;
 import use_case.end_game.EndGameOutputData;
 import use_case.meow_facts.MeowFactsOutputData;
 import use_case.no_sets.NoSetsInputData;
@@ -43,7 +44,7 @@ public enum MessageType{
     SET_USERNAME(SetUsernameInputData.class),
     SET_USERNAME_RETURN(SetUsernameOutputData.class),
 
-    EARLY_END_GAME(null),
+    EARLY_END_GAME(EndGameInputData.class),
     EARLY_END_GAME_RETURN(EndGameOutputData.class),
 
     END_GAME(null),
