@@ -8,6 +8,8 @@ import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import use_case.end_game.EndGameInputData;
 import use_case.end_game.EndGameInteractor;
 import use_case.end_game.EndGameOutputData;
 
@@ -19,11 +21,13 @@ public class EndGameInteractorTest {
 
     /** A presenter that records what the interactor sent it, so tests can assert on it. */
     private static class RecordingPresenter implements ServerOutputBoundary {
+        MessageType successType;
         EndGameOutputData successData;
         String failMessage;
 
         @Override
         public void prepareSuccessView(MessageType type, NetworkMessage outputData) {
+            successType = type;
             successData = (EndGameOutputData) outputData;
         }
 
@@ -56,10 +60,11 @@ public class EndGameInteractorTest {
 
     @Test
     void endingAGameInProgressShowsResults() {
-        interactor.execute(1);
+        interactor.execute(new EndGameInputData(1));
 
         assertEquals(GameState.GameStatus.ENDED, gameState.getStatus());
         assertNull(presenter.failMessage);
+        assertEquals(MessageType.EARLY_END_GAME_RETURN, presenter.successType);
         assertNotNull(presenter.successData);
         assertEquals(1, presenter.successData.id());
         assertEquals(2, presenter.successData.score());
@@ -70,7 +75,7 @@ public class EndGameInteractorTest {
     void aPausedGameCanBeEnded() {
         gameState.setStatus(GameState.GameStatus.PAUSED);
 
-        interactor.execute(1);
+        interactor.execute(new EndGameInputData(1));
 
         assertEquals(GameState.GameStatus.ENDED, gameState.getStatus());
         assertNotNull(presenter.successData);
@@ -80,7 +85,7 @@ public class EndGameInteractorTest {
     void endingAnAlreadyEndedGameFails() {
         gameState.setStatus(GameState.GameStatus.ENDED);
 
-        interactor.execute(1);
+        interactor.execute(new EndGameInputData(1));
 
         assertNull(presenter.successData);
         assertNotNull(presenter.failMessage);
@@ -89,8 +94,28 @@ public class EndGameInteractorTest {
     @Test
     void endingEarlyDoesNotSetABestTime() {
         // I've assumed that a game ended early is not recorded as a best time.
-        interactor.execute(1);
+        interactor.execute(new EndGameInputData(1));
 
         assertEquals(-1, player.getBestTime());
+    }
+
+    @Test
+    void endingWithAnUnknownPlayerFails() {
+        interactor.execute(new EndGameInputData(99));
+
+        assertEquals(GameState.GameStatus.PLAYING, gameState.getStatus());
+        assertNull(presenter.successData);
+        assertEquals("Unknown player.", presenter.failMessage);
+    }
+
+    @Test
+    void inputDataReceivedSuccessfully() {
+        ObjectMapper mapper = new ObjectMapper();
+        EndGameInputData sent = new EndGameInputData(1);
+
+        EndGameInputData received =
+                mapper.treeToValue(mapper.valueToTree(sent), EndGameInputData.class);
+
+        assertEquals(sent, received);
     }
 }
