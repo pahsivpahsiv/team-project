@@ -1,4 +1,4 @@
-package app.scene_builders;
+package view;
 
 import org.jetbrains.annotations.NotNull;
 import ui.MGHelpers;
@@ -10,21 +10,30 @@ import ui.layout.UIPartitionConstants;
 import javax.swing.*;
 import java.awt.*;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Scene Builder for the main menu that populates buttons and settings.
  */
 public class MenuBuilder implements ISceneBuilder {
-    private final AppBuilder parent;
-    @Override
-    public IAppBuilder getParent() { return parent; }
+    public static final String VIEW_NAME = "menu";
 
-    public MenuBuilder(AppBuilder parent) {
-        this.parent = parent;
+    private final Runnable onCreateLobby;
+    private final Consumer<String> onJoinLobby;
+    private final Runnable onSettings;
+    private final Runnable onExit;
+
+    public MenuBuilder(Runnable onCreateLobby, Consumer<String> onJoinLobby,
+                       Runnable onSettings, Runnable onExit) {
+        this.onCreateLobby = onCreateLobby;
+        this.onJoinLobby = onJoinLobby;
+        this.onSettings = onSettings;
+        this.onExit = onExit;
     }
 
-    private final JPanel mainPanel = new JPanel();
+    private JPanel mainPanel = new JPanel();
 
     @Override
     public JPanel getMainPanel() { return mainPanel; }
@@ -63,16 +72,12 @@ public class MenuBuilder implements ISceneBuilder {
         screenRegions.get(3).setLayout(new FlowLayout(FlowLayout.LEFT)); // TODO: Replace "3" with a static final var
         buttonGroup.graft(screenRegions.get(3), MGHelpers.construct(new MGButtonGroup.Params(), p ->
         {
-            // TODO: ensure these have a consistent order, for some reason it's random!
-            p.buttons = new HashMap<>(Map.of(
-                    "Create Lobby", MGHelpers.asAction(parent::createLobby),
-                    "Join Lobby", MGHelpers.asAction(this::joinLobbyPopup),
-                    "Exit", MGHelpers.asAction(parent::exitGame),
-                    "Settings", MGHelpers.asAction(() -> {
-                        SettingsBuilder settingsBuilder = new SettingsBuilder(parent);
-                        SceneLoader.EnterScene(settingsBuilder);
-                    }) // TODO: add settings
-            ));
+            // figured out how to give consistent order, I have become more powerful
+            p.buttons = new LinkedHashMap<>();
+            p.buttons.put("Create Lobby", MGHelpers.asAction(onCreateLobby));
+            p.buttons.put("Join Lobby", MGHelpers.asAction(this::joinLobbyPopup));
+            p.buttons.put("Settings", MGHelpers.asAction(onSettings));
+            p.buttons.put("Exit", MGHelpers.asAction(onExit));
 
             p.axis = BoxLayout.Y_AXIS;
         }));
@@ -93,11 +98,11 @@ public class MenuBuilder implements ISceneBuilder {
         MGPopupDialog popupDialog = new MGPopupDialog();
         popupDialog.graft(center, MGHelpers.construct(new MGPopupDialog.Params(), x -> {
             x.buttons = new HashMap<>(Map.of(
-                "Connect", MGHelpers.asAction(() -> parent.joinLobby(popupDialog.getInputString())),
+                    "Connect", MGHelpers.asAction(() -> onJoinLobby.accept(popupDialog.getInputString())),
                     "Cancel", MGHelpers.asAction(() -> {
-                        layeredPane.remove(layerPanel);
-                        layeredPane.repaint();
-                    })
+                            layeredPane.remove(layerPanel);
+                            layeredPane.repaint();
+                        })
             ));
         }));
 
@@ -132,6 +137,7 @@ public class MenuBuilder implements ISceneBuilder {
 
     @Override
     public JPanel builderSequence() {
+        mainPanel = new JPanel();
         return this
                 .addScreenRegions()
                 .addTitle()
