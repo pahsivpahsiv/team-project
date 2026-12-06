@@ -9,7 +9,6 @@ public interface NoSetsInputBoundary {
 
     /**
      * Execute the No Sets Use Case.
-     * @param inputData the input data for this use case
      */
-    void execute(NoSetsInputData inputData);
+    void execute();
 }
