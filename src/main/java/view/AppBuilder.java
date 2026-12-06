@@ -1,0 +1,151 @@
+package view;
+
+import interface_adapters.ViewManagerModel;
+import interface_adapters.board.BoardViewModel;
+import interface_adapters.lobby.LobbyViewModel;
+import interface_adapters.meow_facts.MeowFactsController;
+import interface_adapters.no_sets.NoSetsClientController;
+import interface_adapters.no_sets.NoSetsClientPresenter;
+import interface_adapters.set_check.SetCheckClientController;
+import interface_adapters.set_check.SetCheckClientPresenter;
+import interface_adapters.set_username.SetUsernamePresenter;
+import interface_adapters.set_username.SetUsernameViewModel;
+import interface_adapters.start_game.StartGameClientController;
+import interface_adapters.start_game.StartGamePresenter;
+import network.client.ClientConnector;
+import network.client.outputs.ClientRequestComposer;
+import network.client.outputs.SwitchableNetwork;
+import network.messages.MessageType;
+import network.messages.NetworkMessage;
+import network.shared.CommandFactory;
+import network.shared.GameQueue;
+import use_case.no_sets.SetsOutputData;
+import use_case.set_check.SetCheckOutputData;
+import use_case.set_username.SetUsernameInteractor;
+import use_case.start_game.StartGameOutputData;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.function.Function;
+
+import static network.messages.MessageType.*;
+
+/**
+ * The primary builder for the application, scenes implementing ISceneBuilder are built INTO this builder's JFrame app
+ */
+public class AppBuilder {
+    private final JFrame application = new JFrame("Set");
+    private final ViewManagerModel viewManagerModel = new ViewManagerModel();
+    private final SceneLoader sceneLoader = new SceneLoader(application, viewManagerModel);
+
+    // Client controllers communicate through the SwitchableNetwork
+    private final SwitchableNetwork network = new SwitchableNetwork();
+
+    // Screens correspond to view models
+    private final BoardViewModel boardViewModel = new BoardViewModel();
+    private final LobbyViewModel lobbyViewModel = new LobbyViewModel();
+    private final SetUsernameViewModel setUsernameViewModel = new SetUsernameViewModel();
+
+    // Server replies are routed by message type to a client presenter (ClientMainTemp does one of these)
+    private final Map<MessageType, Function<NetworkMessage, Runnable>> clientExecutors = new HashMap<>();
+
+    public AppBuilder setupApplication() {
+        application.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        application.setPreferredSize(new Dimension(800, 600)); // TODO: make actual size, add fullscreen
+        return this;
+    }
+
+    public AppBuilder addMenuScene() {
+        sceneLoader.register(MenuBuilder.VIEW_NAME, new MenuBuilder(
+                this::hostLobby,
+                this::joinLobby,
+                () -> show(SetUsernameViewModel.VIEW_NAME),
+                application::dispose));
+        return this;
+    }
+
+    public AppBuilder addSettingsScene() {
+        // Set Username is LOCAL: its interactor saves through a file DAO, there's no server involved.
+        var presenter = new SetUsernamePresenter(setUsernameViewModel);
+        var controller = new SetUsernameController(
+                new SetUsernameInteractor(playerDataAccess /* FilePlayerDataAccessObject */, presenter));
+        sceneLoader.register(SetUsernameViewModel.VIEW_NAME, new SettingsBuilder(
+                setUsernameViewModel, controller, () -> show(MenuBuilder.VIEW_NAME)));
+        return this;
+    }
+
+    public AppBuilder addLobbyScene() {
+        var startGame = new StartGameClientController(network);
+        var meowFacts = new MeowFactsController(/* TODO: IMPLEMENTATION TASK - call the interactor locally */);
+        var startPresenter = new StartGamePresenter(boardViewModel, viewManagerModel); // switches to the game
+        clientExecutors.put(START_GAME_RETURN,
+                d -> () -> startPresenter.prepareSuccessView((StartGameOutputData) d));
+        // TODO: IMPLEMENTATION TASK - LOBBY_UPDATE_RETURN -> a presenter that fills lobbyViewModel's player list
+
+        sceneLoader.register(LobbyViewModel.VIEW_NAME, new LobbyBuilder(
+                lobbyViewModel, startGame, meowFacts, this::leaveLobby));
+        return this;
+    }
+
+    public AppBuilder addGameScene() {
+        var setCheck = new SetCheckClientController(network);
+        var noSets = new NoSetsClientController(network);
+        var pause = new PauseGameClientController(network); // TODO: IMPLEMENTATION TASK - doesn't exist yet
+
+        var setCheckPresenter = new SetCheckClientPresenter(boardViewModel);
+        var noSetsPresenter = new NoSetsClientPresenter(boardViewModel);
+        clientExecutors.put(SET_CHECK_RETURN,
+                d -> () -> setCheckPresenter.prepareSuccessView((SetCheckOutputData) d));
+        clientExecutors.put(SET_CHECK_FAIL,
+                d -> () -> setCheckPresenter.prepareFailView((SetCheckFailData) d));
+        clientExecutors.put(NO_SETS_RETURN,
+                d -> () -> noSetsPresenter.prepareSuccessView((SetsOutputData) d));
+
+        sceneLoader.register(BoardViewModel.VIEW_NAME,
+                new GameBuilder(boardViewModel, setCheck, noSets, pause));
+        return this;
+    }
+
+    public JFrame build() {
+        show(MenuBuilder.VIEW_NAME);
+        return application;
+    }
+
+    private void show(String viewName) {
+        viewManagerModel.setState(viewName);
+        viewManagerModel.notifyViewChanged();
+    }
+
+    private void hostLobby() {
+        // TODO: IMPLEMENTATION TASK port ServerMainTemp into this
+
+        lobbyViewModel.getState().setHost(true);
+        joinLobby("localhost");
+    }
+
+    /**
+     * Creates a lobby and exposes a joinable link
+     */
+    private void joinLobby(String address) {
+        try {
+            // port of ClientMainTemp
+            ClientConnector connector = new ClientConnector(address, 5000);
+            GameQueue inbound = new GameQueue(new CommandFactory(clientExecutors), new LinkedBlockingQueue<>());
+            new Thread(connector.getReceiver(inbound)).start();
+            new Thread(inbound).start();
+            network.connect(new ClientRequestComposer(connector.getBroadCaster(), 0 /* TODO: IMPLEMENTATION TASK real id */));
+            show(LobbyViewModel.VIEW_NAME);
+        } catch (Exception e) {
+            // TODO: probably show this in the join popup
+            System.out.println("Could not connect: " + e.getMessage());
+        }
+    }
+
+    private void leaveLobby() {
+        network.disconnect(); // TODO: IMPLEMENTATION TASK no leave-lobby use case yet
+        show(MenuBuilder.VIEW_NAME);
+    }
+}

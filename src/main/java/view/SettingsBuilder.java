@@ -1,5 +1,8 @@
-package app.scene_builders;
+package view;
 
+import interface_adapters.set_username.SetUsernameState;
+import interface_adapters.set_username.SetUsernameViewModel;
+import interface_adapters.set_username.SetUsernameViewModelListener;
 import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
@@ -8,16 +11,27 @@ import java.util.Map;
 
 import static ui.layout.UIPartitionConstants.*;
 
-public class SettingsBuilder implements ISceneBuilder {
-    private final AppBuilder parent;
-    @Override
-    public IAppBuilder getParent() { return parent; }
+public class SettingsBuilder implements ISceneBuilder, SetUsernameViewModelListener {
+    private final SetUsernameViewModel viewModel;
+    private final SetUsernameController controller;
+    private final Runnable onBack;
 
-    public SettingsBuilder(AppBuilder parent) {
-        this.parent = parent;
+    private JTextField usernameField;
+    private JLabel usernameError;
+
+    public SettingsBuilder(SetUsernameViewModel viewModel, SetUsernameController controller, Runnable onBack) {
+        this.viewModel = viewModel;
+        this.controller = controller;
+        this.onBack = onBack;
     }
 
-    private final JPanel mainPanel = new JPanel();
+    @Override
+    public void onEnter() { viewModel.addListener(this); }
+
+    @Override
+    public void onExit() { viewModel.removeListener(this); }
+
+    private JPanel mainPanel = new JPanel();
 
     @Override
     public JPanel getMainPanel() { return mainPanel; }
@@ -48,9 +62,11 @@ public class SettingsBuilder implements ISceneBuilder {
     }
 
     public SettingsBuilder addUsernameSetting(){
-        var textField = new JTextField("Username");
-        settingsPanel.add(textField);
-        // TODO: IMPLEMENTATION TASK - plug in username use case!
+        usernameField = new JTextField(viewModel.getState().getUsername());
+        usernameError = new JLabel(" ");
+        usernameField.addActionListener(e -> controller.execute(usernameField.getText())); // on Enter
+        settingsPanel.add(usernameField);
+        settingsPanel.add(usernameError);
 
         return this;
     }
@@ -58,10 +74,7 @@ public class SettingsBuilder implements ISceneBuilder {
     public SettingsBuilder addReturnButton(){
         JButton returnToMenu = new JButton("Return to Menu");
 
-        returnToMenu.addActionListener(x -> {
-            MenuBuilder menuBuilder = new MenuBuilder(parent);
-            SceneLoader.EnterScene(menuBuilder);
-        });
+        returnToMenu.addActionListener(x -> onBack.run());
         screenRegions.get(SW.getCode()).add(returnToMenu);
 
         return this;
@@ -74,11 +87,21 @@ public class SettingsBuilder implements ISceneBuilder {
 
     @Override
     public JPanel builderSequence() {
+        mainPanel = new JPanel();
         return this
                 .addScreenRegions()
                 .addSettingsArea()
                 .addUsernameSetting()
                 .addReturnButton()
                 .build();
+    }
+
+    @Override
+    public void stateChanged() {
+        SwingUtilities.invokeLater(() -> {
+            SetUsernameState s = viewModel.getState();
+            usernameError.setText(s.getUsernameError() == null ? " " : s.getUsernameError());
+            if (s.getUsernameError() == null) usernameField.setText(s.getUsername());
+        });
     }
 }
