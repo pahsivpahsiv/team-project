@@ -1,5 +1,6 @@
 package view;
 
+import entity.GameState;
 import interface_adapters.lobby.LobbyState;
 import interface_adapters.lobby.LobbyViewModel;
 import interface_adapters.lobby.LobbyViewModelListener;
@@ -73,7 +74,8 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
         screenRegions.get(SW.getCode()).add(leaveLobby);
 
         startGame = new JButton("Start Game");
-        startGame.addActionListener(x -> startGameController.execute(0, 0 /* TODO: IMPLEMENTATION TASK - make a mode picker */));
+        startGame.addActionListener(x ->
+                startGameController.execute(GameState.GameMode.SET));
         startGame.setEnabled(viewModel.getState().isHost());
         screenRegions.get(SW.getCode()).add(startGame);
 

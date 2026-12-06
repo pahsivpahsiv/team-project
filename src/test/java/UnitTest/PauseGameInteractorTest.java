@@ -1,4 +1,3 @@
-
 package UnitTest;
 
 import entity.CardStuff;
@@ -9,6 +8,8 @@ import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import use_case.pause_game.PauseGameAction;
+import use_case.pause_game.PauseGameInputData;
 import use_case.pause_game.PauseGameInteractor;
 import use_case.pause_game.PauseGameOutputData;
 
@@ -37,13 +38,17 @@ class PauseGameInteractorTest {
 
     @Test
     void testPauseGame() {
-        interactor.pause();
+        interactor.execute(
+                new PauseGameInputData(PauseGameAction.PAUSE)
+        );
 
         assertEquals(GameState.GameStatus.PAUSED,
                 gameState.getStatus());
         assertNotNull(presenter.outputData);
         assertEquals(GameState.GameStatus.PAUSED,
                 presenter.outputData.status());
+        assertEquals(MessageType.PAUSE_GAME_RETURN,
+                presenter.messageType);
         assertNull(presenter.errorMessage);
     }
 
@@ -51,13 +56,17 @@ class PauseGameInteractorTest {
     void testResumeGame() {
         gameState.setStatus(GameState.GameStatus.PAUSED);
 
-        interactor.resume();
+        interactor.execute(
+                new PauseGameInputData(PauseGameAction.RESUME)
+        );
 
         assertEquals(GameState.GameStatus.PLAYING,
                 gameState.getStatus());
         assertNotNull(presenter.outputData);
         assertEquals(GameState.GameStatus.PLAYING,
                 presenter.outputData.status());
+        assertEquals(MessageType.PAUSE_GAME_RETURN,
+                presenter.messageType);
         assertNull(presenter.errorMessage);
     }
 
@@ -65,37 +74,102 @@ class PauseGameInteractorTest {
     void testPauseAlreadyPausedGame() {
         gameState.setStatus(GameState.GameStatus.PAUSED);
 
-        interactor.pause();
+        interactor.execute(
+                new PauseGameInputData(PauseGameAction.PAUSE)
+        );
 
         assertEquals(GameState.GameStatus.PAUSED,
                 gameState.getStatus());
         assertNull(presenter.outputData);
+        assertNull(presenter.messageType);
         assertEquals("The game is already paused.",
                 presenter.errorMessage);
     }
 
     @Test
     void testResumeAlreadyPlayingGame() {
-        interactor.resume();
+        interactor.execute(
+                new PauseGameInputData(PauseGameAction.RESUME)
+        );
 
         assertEquals(GameState.GameStatus.PLAYING,
                 gameState.getStatus());
         assertNull(presenter.outputData);
+        assertNull(presenter.messageType);
         assertEquals("The game is already playing.",
                 presenter.errorMessage);
     }
 
+    @Test
+    void testPauseEndedGame() {
+        gameState.setStatus(GameState.GameStatus.ENDED);
+
+        interactor.execute(
+                new PauseGameInputData(PauseGameAction.PAUSE)
+        );
+
+        assertEquals(GameState.GameStatus.ENDED,
+                gameState.getStatus());
+        assertNull(presenter.outputData);
+        assertNull(presenter.messageType);
+        assertEquals("Cannot pause a game that has ended.",
+                presenter.errorMessage);
+    }
+
+    @Test
+    void testResumeEndedGame() {
+        gameState.setStatus(GameState.GameStatus.ENDED);
+
+        interactor.execute(
+                new PauseGameInputData(PauseGameAction.RESUME)
+        );
+
+        assertEquals(GameState.GameStatus.ENDED,
+                gameState.getStatus());
+        assertNull(presenter.outputData);
+        assertNull(presenter.messageType);
+        assertEquals("Cannot resume a game that has ended.",
+                presenter.errorMessage);
+    }
+
+    @Test
+    void testNullInputData() {
+        interactor.execute(null);
+
+        assertEquals(GameState.GameStatus.PLAYING,
+                gameState.getStatus());
+        assertNull(presenter.outputData);
+        assertNull(presenter.messageType);
+        assertEquals("Invalid game action.",
+                presenter.errorMessage);
+    }
+
+    @Test
+    void testNullAction() {
+        interactor.execute(new PauseGameInputData(null));
+
+        assertEquals(GameState.GameStatus.PLAYING,
+                gameState.getStatus());
+        assertNull(presenter.outputData);
+        assertNull(presenter.messageType);
+        assertEquals("Invalid game action.",
+                presenter.errorMessage);
+    }
+
     /**
-     * Fake presenter used to capture the interactor's output.
+     * Fake server presenter used to capture the interactor's output.
      */
     private static class TestPresenter
             implements ServerOutputBoundary {
 
         private PauseGameOutputData outputData;
+        private MessageType messageType;
         private String errorMessage;
 
         @Override
-        public void prepareSuccessView(MessageType type, NetworkMessage outputData) {
+        public void prepareSuccessView(
+                MessageType type, NetworkMessage outputData) {
+            this.messageType = type;
             this.outputData = (PauseGameOutputData) outputData;
         }
 
@@ -105,7 +179,8 @@ class PauseGameInteractorTest {
         }
 
         @Override
-        public int addPlayer(int playerId, Socket socket) throws IOException {
+        public int addPlayer(int playerId, Socket socket)
+                throws IOException {
             return 0;
         }
     }

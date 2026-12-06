@@ -5,6 +5,7 @@ import interface_adapters.board.BoardViewModel;
 import interface_adapters.board.BoardViewModelListener;
 import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.set_check.SetCheckClientController;
+import interface_adapters.pause_game.PauseGameClientController;
 import ui.MGHelpers;
 import ui.animation.TheForce;
 import ui.components.MGSetCard;
