@@ -1,8 +1,11 @@
 package use_case.start_game;
 
+import entity.Card;
 import entity.GameState;
 import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
+
+import java.util.LinkedHashMap;
 
 public class StartGameInteractor
         implements StartGameInputBoundary {
@@ -29,13 +32,23 @@ public class StartGameInteractor
 
         gameState.setMode(inputData.mode());
 
+        LinkedHashMap<Integer, int[]> field =
+                new LinkedHashMap<>();
+
+        for (Card card : gameState.getCardStuff().getCards(
+                gameState.getCardStuff().getField())) {
+
+            field.put(card.getId(),
+                    card.getCharacteristics().clone());
+        }
+
         StartGameOutputData outputData =
                 new StartGameOutputData(
                         gameState.getMode(),
                         gameState.getPlayerMode(),
                         gameState.getStatus(),
                         gameState.getTime(),
-                        gameState.getCardStuff().getField()
+                        field
                 );
 
         startGamePresenter.prepareSuccessView(
