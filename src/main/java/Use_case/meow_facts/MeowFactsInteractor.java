@@ -5,13 +5,14 @@ import data_access.MeowFactsDataAccessInterface;
 import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 
-public class MeowFactsInteractor {
+public class MeowFactsInteractor implements MeowFactsInputBoundary {
     final ServerOutputBoundary presenter;
     final MeowFactsDataAccessInterface api;
     public MeowFactsInteractor(ServerOutputBoundary presenter, MeowFactsDataAccessInterface api){
         this.presenter = presenter;
         this.api = api;
     }
+    @Override
     public void execute(){
         try {
             String fact = api.getFact();
