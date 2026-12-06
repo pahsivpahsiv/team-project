@@ -1,42 +1,49 @@
 package interface_adapters.start_game;
 
+import interface_adapters.ViewManagerModel;
+import interface_adapters.board.BoardState;
+import interface_adapters.board.BoardViewModel;
 import use_case.start_game.StartGameOutputBoundary;
 import use_case.start_game.StartGameOutputData;
 
 public class StartGamePresenter
         implements StartGameOutputBoundary {
 
-    private final StartGameViewModel startGameViewModel;
+    private final BoardViewModel boardViewModel;
+    private final ViewManagerModel viewManagerModel;
 
     public StartGamePresenter(
-            StartGameViewModel startGameViewModel) {
-        this.startGameViewModel = startGameViewModel;
+            BoardViewModel boardViewModel,
+            ViewManagerModel viewManagerModel) {
+
+        this.boardViewModel = boardViewModel;
+        this.viewManagerModel = viewManagerModel;
     }
 
     @Override
     public void prepareSuccessView(StartGameOutputData outputData) {
 
-        StartGameState state = startGameViewModel.getState();
+        BoardState state = boardViewModel.getState();
 
-        state.setMode(outputData.mode());
-        state.setPlayerMode(outputData.playerMode());
         state.setStatus(outputData.status());
         state.setTime(outputData.time());
         state.setField(outputData.field());
-        state.setGameStarted(true);
         state.setErrorMessage(null);
+        state.setLastEvent(BoardState.BoardEvent.GAME_STARTED);
 
-        startGameViewModel.notifyStateChanged();
+        boardViewModel.notifyStateChanged();
+
+        viewManagerModel.setState(BoardViewModel.VIEW_NAME);
+        viewManagerModel.notifyViewChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
 
-        StartGameState state = startGameViewModel.getState();
+        BoardState state = boardViewModel.getState();
 
-        state.setGameStarted(false);
         state.setErrorMessage(errorMessage);
 
-        startGameViewModel.notifyStateChanged();
+        boardViewModel.notifyStateChanged();
     }
 }
