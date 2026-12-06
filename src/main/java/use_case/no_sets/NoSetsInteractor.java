@@ -25,8 +25,8 @@ public class NoSetsInteractor implements NoSetsInputBoundary {
     }
 
     @Override
-    public void execute(NoSetsInputData data) {
-        var inputData = data.inputData();
+    public void execute() {
+        var inputData = cardStuff.getField();
         boolean flag = true;
         outerloop:
         for (int i : inputData) {

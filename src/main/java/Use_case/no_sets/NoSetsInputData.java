@@ -4,5 +4,5 @@ import network.messages.NetworkMessage;
 
 import java.util.ArrayList;
 
-public record NoSetsInputData(ArrayList<Integer> inputData) implements NetworkMessage {
+public record NoSetsInputData() implements NetworkMessage {
 }

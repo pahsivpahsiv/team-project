@@ -14,8 +14,8 @@ public class NoSetsClientController{
         this.networkInputBoundary = networkInputBoundary;
     }
 
-    public void execute(ArrayList<Integer> field) {
-        NoSetsInputData message = new NoSetsInputData(field);
+    public void execute() {
+        NoSetsInputData message = new NoSetsInputData();
         networkInputBoundary.sendMessage(
                 MessageType.NO_SETS, message);
     }
