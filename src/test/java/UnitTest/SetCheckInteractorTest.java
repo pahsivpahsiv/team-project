@@ -3,34 +3,40 @@ package UnitTest;
 import entity.CardStuff;
 import entity.GameState;
 import entity.Player;
+import network.messages.MessageType;
+import network.messages.NetworkMessage;
+import network.server.outputs.ServerOutputBoundary;
 import org.junit.jupiter.api.Test;
-import use_case.no_sets.SetsOutputData;
 import use_case.set_check.SetCheckInputData;
 import use_case.set_check.SetCheckInteractor;
-import use_case.no_sets.NoSetsOutputBoundary;
 import use_case.no_sets.NormalSetChecker;
-import use_case.no_sets.SetCheckerStrategy;
-import use_case.set_check.SetCheckOutputBoundary;
 import use_case.set_check.SetCheckOutputData;
 
+import java.io.IOException;
+import java.net.Socket;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class SetCheckInteractorTest {
 
-    private static class RecordingPresenter implements SetCheckOutputBoundary {
+    private static class RecordingPresenter implements ServerOutputBoundary {
         SetCheckOutputData successData;
         String failMessage;
 
         @Override
-        public void prepareSuccessView(SetCheckOutputData outputData) {
-            successData = outputData;
+        public void prepareSuccessView(MessageType type, NetworkMessage message) {
+            successData = (SetCheckOutputData) message;
         }
 
         @Override
         public void prepareFailView(String message) {
             failMessage = message;
+        }
+
+        @Override
+        public int addPlayer(int playerId, Socket socket) throws IOException {
+            return 0;
         }
     }
     @Test
