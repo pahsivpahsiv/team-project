@@ -1,4 +1,4 @@
-package interface_adapters.set_check;
+package shadow_realm;
 
 /**
  * Implemented by the view so it is told when the Set Check state changes.

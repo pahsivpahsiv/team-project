@@ -16,7 +16,7 @@ package shadow_realm.interface_adapters;
 //    @Override
 //    public void prepareSuccessView(SetCheckOutputData outputData) {
 //        SetCheckMessage message = new SetCheckMessage(outputData.getAdded(),
-//                outputData.getId(), "", outputData.getScore(), outputData.getField());
+//                outputData.getId(), "", outputData.getScore(), outputData.getFieldMap());
 //        networkInputBoundary.sendMessage(
 //                MessageType.SET_CHECK, message);
 //    }

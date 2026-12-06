@@ -1,4 +1,4 @@
-package interface_adapters.no_sets;
+package shadow_realm;
 
 public interface NoSetsViewModelListener {
     void stateChanged();
