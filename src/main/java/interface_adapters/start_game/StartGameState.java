@@ -12,6 +12,7 @@ public class StartGameState {
     private List<Integer> field = new ArrayList<>();
     private String errorMessage;
     private boolean gameStarted;
+    private GameState.PlayerMode playerMode;
 
     public GameState.GameMode getMode() {
         return mode;
@@ -19,6 +20,14 @@ public class StartGameState {
 
     public void setMode(GameState.GameMode mode) {
         this.mode = mode;
+    }
+
+    public GameState.PlayerMode getPlayerMode() {
+        return playerMode;
+    }
+
+    public void setPlayerMode(GameState.PlayerMode playerMode) {
+        this.playerMode = playerMode;
     }
 
     public GameState.GameStatus getStatus() {
