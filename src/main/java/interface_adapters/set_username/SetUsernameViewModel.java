@@ -25,6 +25,10 @@ public class SetUsernameViewModel {
         listeners.add(listener);
     }
 
+    public void removeListener(SetUsernameViewModelListener listener) {
+        listeners.remove(listener);
+    }
+
     public void notifyStateChanged() {
         for (SetUsernameViewModelListener listener : listeners) {
             listener.stateChanged();
