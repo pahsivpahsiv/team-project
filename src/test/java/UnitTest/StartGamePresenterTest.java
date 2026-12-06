@@ -28,6 +28,7 @@ class StartGamePresenterTest {
     void testPrepareSuccessView() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
+                GameState.PlayerMode.SINGLE_PLAYER,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
@@ -38,6 +39,8 @@ class StartGamePresenterTest {
         StartGameState state = viewModel.getState();
 
         assertEquals(GameState.GameMode.SET, state.getMode());
+        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+                state.getPlayerMode());
         assertEquals(GameState.GameStatus.PLAYING, state.getStatus());
         assertEquals(0, state.getTime());
         assertEquals(List.of(1, 2, 3), state.getField());
@@ -49,6 +52,7 @@ class StartGamePresenterTest {
     void testPrepareSuccessViewAntiSet() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.ANTI_SET,
+                GameState.PlayerMode.SINGLE_PLAYER,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(4, 5, 6)
@@ -65,6 +69,7 @@ class StartGamePresenterTest {
     void testPrepareSuccessViewGhostSet() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.GHOST_SET,
+                GameState.PlayerMode.SINGLE_PLAYER,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(7, 8, 9)
@@ -90,10 +95,11 @@ class StartGamePresenterTest {
 
     @Test
     void testSuccessClearsPreviousError() {
-        presenter.prepareFailView("Invalid player.");
+        presenter.prepareFailView("Please select a game mode.");
 
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
+                GameState.PlayerMode.SINGLE_PLAYER,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
@@ -109,16 +115,17 @@ class StartGamePresenterTest {
     void testFailureAfterSuccess() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
+                GameState.PlayerMode.SINGLE_PLAYER,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
         );
 
         presenter.prepareSuccessView(outputData);
-        presenter.prepareFailView("Invalid player.");
+        presenter.prepareFailView("Please select a game mode.");
 
         assertFalse(viewModel.getState().isGameStarted());
-        assertEquals("Invalid player.",
+        assertEquals("Please select a game mode.",
                 viewModel.getState().getErrorMessage());
     }
 
@@ -130,6 +137,7 @@ class StartGamePresenterTest {
 
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
+                GameState.PlayerMode.SINGLE_PLAYER,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
@@ -146,8 +154,40 @@ class StartGamePresenterTest {
 
         viewModel.addListener(() -> notificationCount[0]++);
 
-        presenter.prepareFailView("Invalid player.");
+        presenter.prepareFailView("Please select a game mode.");
 
         assertEquals(1, notificationCount[0]);
+    }
+
+    @Test
+    void testSinglePlayerMode() {
+        StartGameOutputData outputData = new StartGameOutputData(
+                GameState.GameMode.SET,
+                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.GameStatus.PLAYING,
+                0,
+                List.of(1, 2, 3)
+        );
+
+        presenter.prepareSuccessView(outputData);
+
+        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+                viewModel.getState().getPlayerMode());
+    }
+
+    @Test
+    void testMultiplayerMode() {
+        StartGameOutputData outputData = new StartGameOutputData(
+                GameState.GameMode.SET,
+                GameState.PlayerMode.MULTIPLAYER,
+                GameState.GameStatus.PLAYING,
+                0,
+                List.of(1, 2, 3)
+        );
+
+        presenter.prepareSuccessView(outputData);
+
+        assertEquals(GameState.PlayerMode.MULTIPLAYER,
+                viewModel.getState().getPlayerMode());
     }
 }

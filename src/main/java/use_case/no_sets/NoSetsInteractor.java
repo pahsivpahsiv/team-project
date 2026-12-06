@@ -2,6 +2,7 @@ package use_case.no_sets;
 
 import entity.CardStuff;
 import entity.GameState;
+import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 
 import java.util.ArrayList;
@@ -58,7 +59,7 @@ public class NoSetsInteractor implements NoSetsInputBoundary {
             newCards.removeAll(removeField);
             SetsOutputData outputData = new SetsOutputData(newField, newCards);
 
-            noSetsPresenter.prepareSuccessView(NO_SETS_RETURN, outputData);
+            noSetsPresenter.prepareSuccessView(MessageType.NO_SETS_RETURN, outputData);
         }
     }
 }

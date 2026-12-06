@@ -6,29 +6,10 @@ import java.util.ArrayList;
 
 /**
  * Input data from the controller to the use case.
+ *
+ * @param cards The cards chosen by player on the field.
+ * @param id    The id of the player who chose the cards.
  */
-public class SetCheckInputData implements NetworkMessage {
+public record SetCheckInputData(ArrayList<Integer> cards, int id) implements NetworkMessage {
 
-    /**
-     * The cards chosen by player on the field.
-     */
-    private final ArrayList<Integer> cards;
-
-    /**
-     * The id of the player who chose the cards.
-     */
-    private final int id;
-
-    public SetCheckInputData(ArrayList<Integer> cards, int id) {
-        this.cards = cards;
-        this.id = id;
-    }
-
-    public ArrayList<Integer> getCards() {
-        return this.cards;
-    }
-
-    public int getId() {
-        return id;
-    }
 }
