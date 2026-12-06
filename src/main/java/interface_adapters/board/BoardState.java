@@ -20,20 +20,29 @@ public class BoardState {
     // pre-refactor
     private int playerId; // local
     private String username = "";
-    private LinkedHashMap<Integer, int[]> field = new LinkedHashMap<>();
+    private LinkedHashMap<Integer, int[]> fieldMap = new LinkedHashMap<>();
     private ArrayList<Integer> newCards = new ArrayList<>();
     private final HashMap<Integer, Integer> score = new HashMap<>();
     private entity.GameState.GameStatus status = entity.GameState.GameStatus.PLAYING;
     private long time;
     private String errorMessage;
+    private ArrayList<Integer> field = new ArrayList<>();
 
     // post-refactor
     private int setSize = 3;
     private ArrayList<Integer> lastCards = new ArrayList<>();
     private BoardEvent lastEvent = BoardEvent.NONE;
 
-    public LinkedHashMap<Integer, int[]> getField() { return field; }
-    public void setField(LinkedHashMap<Integer, int[]> field) { this.field = new LinkedHashMap<>(field); }
+    public LinkedHashMap<Integer, int[]> getFieldMap() { return fieldMap; }
+    public void setFieldMap(LinkedHashMap<Integer, int[]> field) { this.fieldMap = new LinkedHashMap<>(field); }
+
+    public void setField(ArrayList<Integer> field) {
+        this.field = field;
+    }
+
+    public ArrayList<Integer> getField() {
+        return field;
+    }
 
     public int getScore(int playerId) { return score.getOrDefault(playerId, 0); }
     public void setScore(int playerId, int score) { this.score.put(playerId, score); }
