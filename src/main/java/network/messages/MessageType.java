@@ -3,6 +3,7 @@ package network.messages;
 import network.server.Test.TestMessage;
 import use_case.end_game.EndGameInputData;
 import use_case.end_game.EndGameOutputData;
+import use_case.meow_facts.MeowFactsInputData;
 import use_case.meow_facts.MeowFactsOutputData;
 import use_case.no_sets.NoSetsInputData;
 import use_case.no_sets.SetsOutputData;
@@ -35,7 +36,7 @@ public enum MessageType{
     PAUSE_GAME(PauseGameInputData.class),
     PAUSE_GAME_RETURN(PauseGameOutputData.class),
 
-    MEOW_FACTS(null),
+    MEOW_FACTS(MeowFactsInputData.class),
     MEOW_FACTS_RETURN(MeowFactsOutputData.class),
 
     PLAYER_CONNECTED(PlayerConnectedInputData.class),
