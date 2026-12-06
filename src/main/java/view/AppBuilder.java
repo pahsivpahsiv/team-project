@@ -13,6 +13,7 @@ import interface_adapters.set_username.SetUsernamePresenter;
 import interface_adapters.set_username.SetUsernameViewModel;
 import interface_adapters.start_game.StartGameClientController;
 import interface_adapters.start_game.StartGamePresenter;
+import interface_adapters.pause_game.PauseGameClientController;
 import network.client.ClientConnector;
 import network.client.outputs.ClientRequestComposer;
 import network.client.outputs.SwitchableNetwork;
