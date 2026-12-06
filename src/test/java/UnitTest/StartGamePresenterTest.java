@@ -68,7 +68,7 @@ class StartGamePresenterTest {
 
         presenter.prepareSuccessView(outputData);
 
-        var actualField = viewModel.getState().getField();
+        var actualField = viewModel.getState().getFieldMap();
 
         assertEquals(outputData.field().keySet(),
                 actualField.keySet());

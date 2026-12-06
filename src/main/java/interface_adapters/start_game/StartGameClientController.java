@@ -5,7 +5,7 @@ import interface_adapters.clientout.NetworkInputBoundary;
 import network.messages.MessageType;
 import use_case.start_game.StartGameInputData;
 
-public class StartGameClientController {
+public class  StartGameClientController {
 
     private final NetworkInputBoundary networkInputBoundary;
 

@@ -27,7 +27,7 @@ public class StartGamePresenter
 
         state.setStatus(outputData.status());
         state.setTime(outputData.time());
-        state.setField(outputData.field());
+        state.setFieldMap(outputData.field());
         state.setErrorMessage(null);
         state.setLastEvent(BoardState.BoardEvent.GAME_STARTED);
 
