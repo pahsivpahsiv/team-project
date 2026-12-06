@@ -176,7 +176,9 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
         }
     }
 
-    /** The join: play the verdict only once the fly-in has finished AND the server has answered. */
+    /**
+     * waits for fly-in and server answer
+     */
     private void playOutcomeIfReady() {
         if (!flyInDone || !resultArrived) return;
         boolean valid = pendingValid;

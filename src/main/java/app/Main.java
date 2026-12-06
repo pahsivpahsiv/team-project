@@ -34,7 +34,7 @@ public class Main {
 
         FlatLafSetup.init();
 
-        JFrame application = new AppBuilder()
+        JFrame application = new AppBuilder(appDataDir)
                 .setupApplication()
                 .addMenuScene()
                 .addSettingsScene()

@@ -1,5 +1,6 @@
 package view;
 
+import data_access.FilePlayerDataAccessObject;
 import interface_adapters.ViewManagerModel;
 import interface_adapters.board.BoardViewModel;
 import interface_adapters.lobby.LobbyViewModel;
@@ -26,6 +27,7 @@ import use_case.start_game.StartGameOutputData;
 
 import javax.swing.*;
 import java.awt.*;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -34,14 +36,16 @@ import java.util.function.Function;
 import static network.messages.MessageType.*;
 
 /**
- * The primary builder for the application, scenes implementing ISceneBuilder are built INTO this builder's JFrame app
+ * The primary builder for the application, scenes implementing ISceneBuilder are built within this builder's JFrame
  */
 public class AppBuilder {
     private final JFrame application = new JFrame("Set");
     private final ViewManagerModel viewManagerModel = new ViewManagerModel();
     private final SceneLoader sceneLoader = new SceneLoader(application, viewManagerModel);
 
-    // Client controllers communicate through the SwitchableNetwork
+    private final FilePlayerDataAccessObject playerDataAccess;
+
+    // Necessary for client controllers
     private final SwitchableNetwork network = new SwitchableNetwork();
 
     // Screens correspond to view models
@@ -51,6 +55,11 @@ public class AppBuilder {
 
     // Server replies are routed by message type to a client presenter (ClientMainTemp does one of these)
     private final Map<MessageType, Function<NetworkMessage, Runnable>> clientExecutors = new HashMap<>();
+
+    public AppBuilder(Path appDataDir) {
+        this.playerDataAccess = new FilePlayerDataAccessObject(
+                appDataDir.resolve("players.txt").toString());
+    }
 
     public AppBuilder setupApplication() {
         application.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -68,10 +77,9 @@ public class AppBuilder {
     }
 
     public AppBuilder addSettingsScene() {
-        // Set Username is LOCAL: its interactor saves through a file DAO, there's no server involved.
         var presenter = new SetUsernamePresenter(setUsernameViewModel);
         var controller = new SetUsernameController(
-                new SetUsernameInteractor(playerDataAccess /* FilePlayerDataAccessObject */, presenter));
+                new SetUsernameInteractor(playerDataAccess, presenter));
         sceneLoader.register(SetUsernameViewModel.VIEW_NAME, new SettingsBuilder(
                 setUsernameViewModel, controller, () -> show(MenuBuilder.VIEW_NAME)));
         return this;
