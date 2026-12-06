@@ -15,14 +15,17 @@ public class TheForce {
     /**
      * Moves a levitated component so its top-left lands on {@code end}.
      */
-    public static Tween moveToPos(JComponent component, Point end, float duration) {
+    public static Tween moveToPos(JComponent component, Point end, Runnable callback, float duration) {
         Levitation lev = Levitation.findOrLevitate(component);
         Rectangle start = lev.card.getBounds();
         int margin = lev.card.margin;
         Rectangle finish = new Rectangle(end.x - margin, end.y - margin, start.width, start.height);
 
         // Sliding around doesn't change how high the card is, so the lift stays where it is.
-        return animateBounds(lev, finish, lev.card.getLift(), TweenEase.easeInOutBack, null, duration);
+        return animateBounds(lev, finish, lev.card.getLift(), TweenEase.easeInOutBack, callback, duration);
+    }
+    public static Tween moveToPos(JComponent component, Point end, float duration) {
+        return moveToPos(component, end, null, duration);
     }
 
     /**
@@ -38,6 +41,44 @@ public class TheForce {
         double liftTo = scalar > 1f ? 1 : 0;
         return animateBounds(lev, lev.cardBoundsAtScale(scalar), liftTo,
                 TweenEase.easeInOutQuad, whenDone, duration);
+    }
+
+    /**
+     * Combined move & scale method; check their implementations for notes
+     * @param component
+     * @param end
+     * @param scalar
+     * @param callback
+     * @param duration
+     * @return
+     */
+    public static Tween moveToPosAndScale(JComponent component, Point end, float scalar, Runnable callback, float duration) {
+        Levitation lev = Levitation.findOrLevitate(component);
+        Rectangle sized = lev.cardBoundsAtScale(scalar);
+        int margin = lev.card.margin;
+        Rectangle finish = new Rectangle(end.x - margin, end.y - margin, sized.width, sized.height);
+        double liftTo = scalar > 1f ? 1 : 0;
+        return animateBounds(lev, finish, liftTo, TweenEase.easeInOutBack, callback, duration);
+    }
+
+    /**
+     * A centered combined move & scale method
+     * @param component
+     * @param center
+     * @param scalar
+     * @param callback
+     * @param duration
+     * @return
+     */
+    public static Tween moveCenterToAndScale(JComponent component, Point center, float scalar, Runnable callback, float duration) {
+        Levitation lev = Levitation.findOrLevitate(component);
+        Rectangle sized = lev.cardBoundsAtScale(scalar);
+        Rectangle finish = new Rectangle(
+                center.x - sized.width / 2,
+                center.y - sized.height / 2,
+                sized.width, sized.height);
+        double liftTo = scalar > 1f ? 1 : 0;
+        return animateBounds(lev, finish, liftTo, TweenEase.easeInOutBack, callback, duration);
     }
 
     /**

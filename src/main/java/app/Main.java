@@ -1,8 +1,8 @@
 package app;
 
-import app.scene_builders.AppBuilder;
-import app.scene_builders.MenuBuilder;
-import app.scene_builders.SceneLoader;
+import view.AppBuilder;
+import view.MenuBuilder;
+import view.SceneLoader;
 
 import javax.swing.*;
 import java.io.IOException;
@@ -34,15 +34,13 @@ public class Main {
 
         FlatLafSetup.init();
 
-        AppBuilder appBuilder = new AppBuilder();
-        JFrame application = appBuilder
-                .createApplication()
+        JFrame application = new AppBuilder(appDataDir)
                 .setupApplication()
+                .addMenuScene()
+                .addSettingsScene()
+                .addLobbyScene()
+                .addGameScene()
                 .build();
-        SceneLoader.EnterApplication(appBuilder);
-
-        MenuBuilder menuBuilder = new MenuBuilder(appBuilder);
-        SceneLoader.EnterScene(menuBuilder);
 
         application.pack();
         application.setLocationRelativeTo(null);
