@@ -1,36 +1,35 @@
-
 package interface_adapters.pause_game;
 
-import use_case.pause_game.PauseGameInputBoundary;
+import interface_adapters.clientout.NetworkInputBoundary;
+import network.messages.MessageType;
+import use_case.pause_game.PauseGameAction;
+import use_case.pause_game.PauseGameInputData;
 
 /**
  * The controller for the Pause Game use case.
  */
 public class PauseGameController {
 
-    private final PauseGameInputBoundary pauseGameInteractor;
+    private final NetworkInputBoundary networkInputBoundary;
 
-    /**
-     * Constructs the controller.
-     *
-     * @param pauseGameInteractor the input boundary
-     */
     public PauseGameController(
-            PauseGameInputBoundary pauseGameInteractor) {
-        this.pauseGameInteractor = pauseGameInteractor;
+            NetworkInputBoundary networkInputBoundary) {
+        this.networkInputBoundary = networkInputBoundary;
     }
 
-    /**
-     * Pauses the game.
-     */
     public void pause() {
-        pauseGameInteractor.pause();
+        PauseGameInputData inputData =
+                new PauseGameInputData(PauseGameAction.PAUSE);
+
+        networkInputBoundary.sendMessage(
+                MessageType.PAUSE_GAME, inputData);
     }
 
-    /**
-     * Resumes the game.
-     */
     public void resume() {
-        pauseGameInteractor.resume();
+        PauseGameInputData inputData =
+                new PauseGameInputData(PauseGameAction.RESUME);
+
+        networkInputBoundary.sendMessage(
+                MessageType.PAUSE_GAME, inputData);
     }
 }
