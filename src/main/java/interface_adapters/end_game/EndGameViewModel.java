@@ -23,6 +23,10 @@ public class EndGameViewModel {
         listeners.add(listener);
     }
 
+    public void removeListener(EndGameViewModelListener listener) {
+        listeners.remove(listener);
+    }
+
     public void notifyStateChanged() {
         for (EndGameViewModelListener listener : listeners) {
             listener.stateChanged();

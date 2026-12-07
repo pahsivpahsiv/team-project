@@ -3,6 +3,7 @@ package view;
 import interface_adapters.end_game.EndGameState;
 import interface_adapters.end_game.EndGameViewModel;
 import interface_adapters.end_game.EndGameViewModelListener;
+import interface_adapters.end_game.ScoreboardRow;
 import interface_adapters.regular_end_game.RegularEndGameState;
 import interface_adapters.regular_end_game.RegularEndGameViewModel;
 import interface_adapters.regular_end_game.RegularEndGameViewModelListener;
@@ -71,7 +72,7 @@ public class EndGameBuilder implements ISceneBuilder {
     private Map<Integer, JPanel> screenRegions;
 
     public EndGameBuilder addScreenRegions() {
-        var partition = new UIPartition(mainPanel, UIPartitionConstants.get3x3(), UIPartition.ImageType.Default);
+        var partition = new UIPartition(mainPanel, get3x3(), UIPartition.ImageType.Default);
         screenRegions = partition.map;
         return this;
     }
@@ -122,12 +123,11 @@ public class EndGameBuilder implements ISceneBuilder {
      */
     public EndGameBuilder addInitialState() {
         RegularEndGameState regular = regularViewModel.getState();
-        if (!regular.get____().isEmpty()) {
-            // TODO: IMPLEMENTATION TASK - add the get____ method for whatever class you chose for the scoreboard results
-            render("Finished!", winner(regular.get____()), regular.get____());
+        if (!regular.getRows().isEmpty()) {
+            render("Finished!", winner(regular.getWinnerNames()), regular.getRows());
         } else {
             EndGameState early = earlyViewModel.getState();
-            render("Game Ended.", "No contest.", early.get____());
+            render("Game Ended.", "No contest.", early.getRows());
         }
         return this;
     }
@@ -152,16 +152,22 @@ public class EndGameBuilder implements ISceneBuilder {
     private void regularStateChanged() {
         SwingUtilities.invokeLater(() -> {
             RegularEndGameState s = regularViewModel.getState();
-            if (s.getErrorMessage() != null) return;
-            render("Finished!", winner(s.get____()), s.get____());
+            if (s.getErrorMessage() != null) {
+                showError(s.getErrorMessage());
+                return;
+            }
+            render("Finished!", winner(s.getWinnerNames()), s.getRows());
         });
     }
 
     private void earlyStateChanged() {
         SwingUtilities.invokeLater(() -> {
             EndGameState s = earlyViewModel.getState();
-            if (s.getErrorMessage() != null) return;
-            render("Game Ended.", "No contest.", s.get____());
+            if (s.getErrorMessage() != null) {
+                showError(s.getErrorMessage());
+                return;
+            }
+            render("Game Ended.", "No contest.", s.getRows());
         });
     }
 
@@ -184,13 +190,7 @@ public class EndGameBuilder implements ISceneBuilder {
         }
     }
 
-    private static String winner(List</* TODO: wrapper class here */> ____) {
-        int best = ____.stream().mapToInt(/* TODO: wrapper class here */.score).max().orElse(Integer.MIN_VALUE);
-        List<String> names = ____.stream()
-                .filter(x -> x.score == best)
-                .map(/* TODO: wrapper class here */.name)
-                .toList();
-
+    private static String winner(ArrayList<String> names) {
         return switch (names.size()) {
             case 0 -> "";
             case 1 -> names.get(0) + " wins!";
@@ -199,12 +199,12 @@ public class EndGameBuilder implements ISceneBuilder {
         };
     }
 
-    private void render(String titleText, String subtitleText, List</* TODO: wrapper class here */> ____) {
+    private void render(String titleText, String subtitleText, ArrayList<ScoreboardRow> rows) {
         title.setText(titleText);
         subtitle.setText(subtitleText);
         scoreboardModel.setRowCount(0);
-        for (/* TODO: wrapper class here */) {
-            scoreboardModel.addRow(new Object[]{/*rank, name, score, bestTime*/});
+        for (ScoreboardRow row : rows) {
+            scoreboardModel.addRow(new Object[]{row.rank(), row.name(), row.score(), row.bestTime()});
         }
     }
 }

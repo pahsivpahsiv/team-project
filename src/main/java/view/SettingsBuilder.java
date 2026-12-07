@@ -14,13 +14,13 @@ import static ui.layout.UIPartitionConstants.*;
 
 public class SettingsBuilder implements ISceneBuilder, SetUsernameViewModelListener {
     private final SetUsernameViewModel viewModel;
-    private final SetUsernameClientController controller;
+    private final SetUsernameController controller;
     private final Runnable onBack;
 
     private JTextField usernameField;
     private JLabel usernameError;
 
-    public SettingsBuilder(SetUsernameViewModel viewModel, SetUsernameClientController controller, Runnable onBack) {
+    public SettingsBuilder(SetUsernameViewModel viewModel, SetUsernameController controller, Runnable onBack) {
         this.viewModel = viewModel;
         this.controller = controller;
         this.onBack = onBack;
