@@ -45,7 +45,7 @@ class StartGamePresenterTest {
 
         return new StartGameOutputData(
                 GameState.GameMode.ANTI_SET,
-                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.PlayerMode.SINGLE,
                 GameState.GameStatus.PLAYING,
                 0,
                 field,

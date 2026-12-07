@@ -1,9 +1,6 @@
 package view;
 
-import interface_adapters.set_username.SetUsernameClientController;
-import interface_adapters.set_username.SetUsernameState;
-import interface_adapters.set_username.SetUsernameViewModel;
-import interface_adapters.set_username.SetUsernameViewModelListener;
+import interface_adapters.set_username.*;
 import interface_adapters.settings.SettingsController;
 import interface_adapters.settings.SettingsState;
 import interface_adapters.settings.SettingsViewModel;
@@ -24,7 +21,7 @@ import static ui.layout.UIPartitionConstants.*;
 
 public class SettingsBuilder implements ISceneBuilder, SetUsernameViewModelListener {
     private final SetUsernameViewModel viewModel;
-    private final SetUsernameClientController controller;
+    private final SetUsernameController controller;
     private final SettingsViewModel settingsViewModel;
     private final SettingsController settingsController;
     private final Consumer<String> onThemeChanged;
@@ -40,7 +37,7 @@ public class SettingsBuilder implements ISceneBuilder, SetUsernameViewModelListe
     private String appliedTheme;
     private PopupLayer openPopup;
 
-    public SettingsBuilder(SetUsernameViewModel viewModel, SetUsernameClientController controller,
+    public SettingsBuilder(SetUsernameViewModel viewModel, SetUsernameController controller,
                            SettingsViewModel settingsViewModel, SettingsController settingsController,
                            Consumer<String> onThemeChanged, Runnable onBack) {
         this.viewModel = viewModel;

@@ -1,20 +1,21 @@
 package network.shared;
 
+import network.messages.MessageType;
 import network.messages.NetworkMessage;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.Delayed;
 import java.util.concurrent.TimeUnit;
 
-public record GameCommand(Runnable runnable, NetworkMessage inputData,
-                          int playerId, long timeStamp, long delay) implements Delayed {
+public record GameCommand(Runnable runnable,
+                          int playerId, long timeStamp, long delay, MessageType type) implements Delayed {
     public void run() {
         runnable.run();
     }
 
-    public NetworkMessage getInputData() {
-        return inputData;
-    }
+//    public NetworkMessage getInputData() {
+//        return inputData;
+//    }
 
     /**
      * From Delay interface.
@@ -35,7 +36,7 @@ public record GameCommand(Runnable runnable, NetworkMessage inputData,
      */
     @Override
     public int compareTo(@NotNull Delayed o) {
-        long diff = this.getDelay(TimeUnit.MILLISECONDS) - o.getDelay(TimeUnit.MILLISECONDS);
-        return (int) diff;
+        return Long.compare(this.getDelay(TimeUnit.MILLISECONDS),
+                o.getDelay(TimeUnit.MILLISECONDS));
     }
 }

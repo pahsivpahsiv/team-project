@@ -34,10 +34,6 @@ public class SetCheckInteractorTest {
             failMessage = message;
         }
 
-        @Override
-        public int addPlayer(int playerId, Socket socket) throws IOException {
-            return 0;
-        }
     }
     @Test
     void testExecute() {

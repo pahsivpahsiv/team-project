@@ -16,7 +16,6 @@ import interface_adapters.regular_end_game.RegularEndGamePresenter;
 import interface_adapters.regular_end_game.RegularEndGameViewModel;
 import interface_adapters.set_check.SetCheckClientController;
 import interface_adapters.set_check.SetCheckClientPresenter;
-import interface_adapters.set_username.SetUsernameClientController;
 import interface_adapters.set_username.SetUsernameController;
 import interface_adapters.set_username.SetUsernamePresenter;
 import interface_adapters.set_username.SetUsernameViewModel;

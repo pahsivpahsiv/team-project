@@ -3,6 +3,7 @@ package network.messages;
 import network.server.Test.TestMessage;
 import use_case.end_game.EndGameInputData;
 import use_case.end_game.EndGameOutputData;
+import use_case.meow_facts.MeowFactsInputData;
 import use_case.meow_facts.MeowFactsOutputData;
 import use_case.no_sets.NoSetsInputData;
 import use_case.no_sets.SetsOutputData;
@@ -23,6 +24,9 @@ import use_case.pause_game.PauseGameOutputData;
  * Currently only contains information for server-bound requests.
  */
 public enum MessageType{
+
+    FAILED(ErrorMessage.class),
+
     SET_CHECK(SetCheckInputData.class),
     SET_CHECK_RETURN(SetCheckOutputData.class),
 
@@ -35,7 +39,7 @@ public enum MessageType{
     PAUSE_GAME(PauseGameInputData.class),
     PAUSE_GAME_RETURN(PauseGameOutputData.class),
 
-    MEOW_FACTS(null),
+    MEOW_FACTS(MeowFactsInputData.class),
     MEOW_FACTS_RETURN(MeowFactsOutputData.class),
 
     PLAYER_CONNECTED(PlayerConnectedInputData.class),

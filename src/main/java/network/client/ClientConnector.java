@@ -1,6 +1,5 @@
 package network.client;
 
-import network.client.inputs.ClientEntryPoint;
 import network.client.inputs.ClientSocketReceiver;
 import network.client.outputs.ClientSocketBroadcaster;
 import network.shared.GameQueue;
@@ -12,7 +11,6 @@ import java.util.concurrent.*;
 /**
  * Client-side equivalent to ServerConnector.
  * Responsible for creating SocketReceivers and SocketBroadcasters. Kinda like a builder.
- * Kinda jank right now. Implementation is temporary. TODO: Fix this.
  */
 public class ClientConnector {
 
@@ -53,7 +51,7 @@ public class ClientConnector {
     }
 
     /**
-     * Fetches the broadcaster.
+     * Fetches the broadcaster. Remember to send username as handshake.
      * @return
      * @throws IOException
      */

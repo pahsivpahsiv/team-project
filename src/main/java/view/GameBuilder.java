@@ -3,6 +3,7 @@ package view;
 import interface_adapters.board.BoardState;
 import interface_adapters.board.BoardViewModel;
 import interface_adapters.board.BoardViewModelListener;
+import interface_adapters.end_game.EndGameController;
 import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.set_check.SetCheckClientController;
 import interface_adapters.pause_game.PauseGameClientController;
@@ -31,13 +32,13 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
     private final SetCheckClientController setCheckController;
     private final NoSetsClientController noSetsController;
     private final PauseGameClientController pauseController;
-    private final EndGameClientController endGameController;
+    private final EndGameController endGameController;
 
     public GameBuilder(BoardViewModel viewModel,
                        SetCheckClientController setCheckController,
                        NoSetsClientController noSetsController,
                        PauseGameClientController pauseController,
-                       EndGameClientController endGameController) {
+                       EndGameController endGameController) {
         this.viewModel = viewModel;
         this.setCheckController = setCheckController;
         this.noSetsController = noSetsController;

@@ -39,6 +39,7 @@ public class EndGameInteractor implements EndGameInputBoundary {
 
         EndGameOutputData outputData = new EndGameOutputData(
                 player.getId(),
+                player.getUsername(),
                 player.getScore(),
                 gameState.getTime());
 

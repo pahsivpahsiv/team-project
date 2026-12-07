@@ -23,11 +23,11 @@ public class SettingsPresenter implements UpdateSettingsOutputBoundary {
         SettingsData settings = outputData.settings();
 
         state.setTheme(settings.theme().name());
-        state.setThemeOptions((ArrayList<String>) Arrays.stream(Theme.values()).map(Enum::name).toList());
+        state.setThemeOptions(new ArrayList<>(Arrays.stream(Theme.values()).map(Enum::name).toList()));
         state.setReduceMotion(settings.reduceMotion());
         state.setColorblind(settings.colorblind());
         state.setDefaultMode(settings.defaultMode().name());
-        state.setDefaultModeOptions((ArrayList<String>) Arrays.stream(GameState.GameMode.values()).map(Enum::name).toList());
+        state.setDefaultModeOptions(new ArrayList<>(Arrays.stream(GameState.GameMode.values()).map(Enum::name).toList()));
         state.setErrorMessage(null);
 
         settingsViewModel.notifyStateChanged();

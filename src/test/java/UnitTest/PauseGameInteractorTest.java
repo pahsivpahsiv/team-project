@@ -178,10 +178,5 @@ class PauseGameInteractorTest {
             this.errorMessage = errorMessage;
         }
 
-        @Override
-        public int addPlayer(int playerId, Socket socket)
-                throws IOException {
-            return 0;
-        }
     }
 }

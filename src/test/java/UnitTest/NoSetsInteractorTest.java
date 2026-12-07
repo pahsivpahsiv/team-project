@@ -29,9 +29,6 @@ public class NoSetsInteractorTest {
             failMessage = message;
         }
 
-        // TODO: This is a temporary fix. This interface shouldn't force addPlayer.
-        @Override
-        public int addPlayer(int id, Socket socket) {return 0;}
     }
 
     // this currently cannot be reliable tested as it now takes no input
