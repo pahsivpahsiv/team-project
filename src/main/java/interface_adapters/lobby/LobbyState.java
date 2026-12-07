@@ -1,5 +1,7 @@
 package interface_adapters.lobby;
 
+import entity.GameState;
+
 import java.util.ArrayList;
 
 public class LobbyState {
@@ -7,6 +9,7 @@ public class LobbyState {
     private boolean host;
     private String meowFact = "";
     private String errorMessage;
+    private GameState.GameMode mode;
 
     public ArrayList<String> getPlayers() {
         return players;
@@ -34,4 +37,12 @@ public class LobbyState {
     public void setErrorMessage(String errorMessage) {
         this.errorMessage = errorMessage;
     }
+
+    public GameState.GameMode getMode() {
+        return mode;
+    }
+    public void setMode(GameState.GameMode mode) {
+        this.mode = mode;
+    }
+
 }

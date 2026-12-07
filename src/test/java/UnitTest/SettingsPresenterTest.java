@@ -1,6 +1,8 @@
 package UnitTest;
 
 import entity.GameState;
+import interface_adapters.ViewManagerModel;
+import interface_adapters.lobby.LobbyViewModel;
 import interface_adapters.settings.SettingsPresenter;
 import interface_adapters.settings.SettingsState;
 import interface_adapters.settings.SettingsViewModel;
@@ -18,12 +20,14 @@ class SettingsPresenterTest {
 
     private SettingsViewModel viewModel;
     private SettingsPresenter presenter;
+    private LobbyViewModel viewManagerModel;
     private int notifications;
 
     @BeforeEach
     void setUp() {
         viewModel = new SettingsViewModel();
-        presenter = new SettingsPresenter(viewModel);
+        viewManagerModel = new LobbyViewModel();
+        presenter = new SettingsPresenter(viewModel, viewManagerModel);
         notifications = 0;
         viewModel.addListener(() -> notifications++);
     }

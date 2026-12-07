@@ -1,6 +1,8 @@
 package view;
 
+import data_access.FileSettingsDataAccessObject;
 import entity.GameState;
+import interface_adapters.board.BoardViewModelListener;
 import interface_adapters.lobby.LobbyState;
 import interface_adapters.lobby.LobbyViewModel;
 import interface_adapters.lobby.LobbyViewModelListener;
@@ -10,6 +12,7 @@ import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
 import javax.swing.*;
+import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Map;
 
@@ -20,16 +23,18 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
     private final StartGameClientController startGameController;
     private final MeowFactsController meowFactsController;
     private final Runnable onLeave;
+    private GameState.GameMode mode;
 
     private JButton startGame;
     private JLabel meowFact;
 
     public LobbyBuilder(LobbyViewModel viewModel, StartGameClientController startGameController,
-                        MeowFactsController meowFactsController, Runnable onLeave) {
+                        MeowFactsController meowFactsController, Runnable onLeave, GameState.GameMode mode) {
         this.viewModel = viewModel;
         this.startGameController = startGameController;
         this.meowFactsController = meowFactsController;
         this.onLeave = onLeave;
+        this.mode = mode;
     }
 
     @Override
@@ -78,13 +83,15 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
         screenRegions.get(SW.getCode()).add(leaveLobby);
 
         startGame = new JButton("Start Game");
+        System.out.println("(LobbyBuilder) " + mode);
         startGame.addActionListener(x ->
-                startGameController.execute(GameState.GameMode.SET));
+                startGameController.execute(mode));
         startGame.setEnabled(viewModel.getState().isHost());
         screenRegions.get(SW.getCode()).add(startGame);
 
         return this;
     }
+
 
     public LobbyBuilder addMeowFacts() {
         meowFact = new JLabel(wrapped(viewModel.getState().getMeowFact()));
@@ -114,6 +121,7 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
     public void stateChanged() {
         SwingUtilities.invokeLater(() -> {
             LobbyState s = viewModel.getState();
+            mode = s.getMode();
             meowFact.setText(wrapped(s.getMeowFact()));
             startGame.setEnabled(s.isHost());
             refreshPlayers();

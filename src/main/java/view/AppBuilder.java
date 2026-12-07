@@ -124,7 +124,7 @@ public class AppBuilder {
         var controller = new SetUsernameController(
                 new SetUsernameInteractor(playerDataAccess, presenter));
 
-        var settingsPresenter = new SettingsPresenter(settingsViewModel);
+        var settingsPresenter = new SettingsPresenter(settingsViewModel,lobbyViewModel);
         var settingsController = new SettingsController(
                 new UpdateSettingsInteractor(settingsDataAccess, settingsPresenter));
         settingsPresenter.prepareSuccessView(new UpdateSettingsOutputData(settingsDataAccess.load()));
@@ -154,7 +154,7 @@ public class AppBuilder {
                 d -> () -> leftPresenter.prepareSuccessView((PlayerDisconnectedOutputData) d));
 
         sceneLoader.register(LobbyViewModel.VIEW_NAME, new LobbyBuilder(
-                lobbyViewModel, startGame, meowFacts, this::leaveLobby));
+                lobbyViewModel, startGame, meowFacts, this::leaveLobby, settingsDataAccess.load().defaultMode()));
         return this;
     }
 
