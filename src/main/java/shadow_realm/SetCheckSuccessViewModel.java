@@ -3,8 +3,8 @@ package shadow_realm;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SetCheckViewModel {
-    public static final String VIEW_NAME = "set check";
+public class SetCheckSuccessViewModel {
+    public static final String VIEW_NAME = "set found";
 
     private SetCheckState state = new SetCheckState();
 
