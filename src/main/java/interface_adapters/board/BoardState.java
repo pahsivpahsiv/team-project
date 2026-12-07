@@ -10,6 +10,7 @@ public class BoardState {
         GAME_STARTED,
         SET_ACCEPTED,
         SET_REJECTED,
+        NO_SETS_REJECTED,
         SET_TAKEN_BY_OTHER,
         FIELD_REFRESHED,
         PAUSED,

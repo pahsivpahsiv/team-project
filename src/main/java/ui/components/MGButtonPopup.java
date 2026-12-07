@@ -21,7 +21,7 @@ public class MGButtonPopup implements IMenuGrafter<MGButtonPopup.Params> {
         public String titleText;
         public String messageText;
         // Has to be a linked hashmap or the buttons can be reordered arbitrarily
-        public LinkedHashMap<String, ActionListener> buttons;
+        public LinkedHashMap<String, ActionListener> buttons = new LinkedHashMap<>();
     }
 
     @Override

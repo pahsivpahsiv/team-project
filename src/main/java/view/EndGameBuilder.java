@@ -101,6 +101,7 @@ public class EndGameBuilder implements ISceneBuilder {
         JTable table = new JTable(scoreboardModel);
         table.setFillsViewportHeight(true);
         table.getTableHeader().setReorderingAllowed(false);
+        table.setPreferredScrollableViewportSize(new Dimension(250, 130));
 
         screenRegions.get(CENTER.getCode()).add(new JScrollPane(table));
         return this;

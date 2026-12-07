@@ -27,6 +27,7 @@ public class NoSetsClientPresenter implements NoSetsOutputBoundary {
     @Override
     public void prepareFailView(String input) {
         viewModel.getState().setErrorMessage(input);
+        viewModel.getState().setLastEvent(BoardState.BoardEvent.NO_SETS_REJECTED);
         viewModel.notifyStateChanged();
     }
 }

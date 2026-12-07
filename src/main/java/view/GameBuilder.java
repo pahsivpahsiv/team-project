@@ -184,6 +184,7 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
         switch (state.getLastEvent()) {
             case SET_ACCEPTED -> { pendingValid = true;  resultArrived = true; playOutcomeIfReady(); }
             case SET_REJECTED -> { pendingValid = false; resultArrived = true; playOutcomeIfReady(); }
+            case NO_SETS_REJECTED -> showMessage("No sets?", state.getErrorMessage());
             case SET_TAKEN_BY_OTHER, FIELD_REFRESHED -> {
                 // Someone else took a set (or No-sets dealt more). If it used one of my selected cards, drop my selection.
                 if (!resolvingSet && overlapsSelection(state.getLastCards())) resetSelection();
@@ -399,6 +400,17 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
         });
         screenRegions.get(NE.getCode()).add(endGame);
         return this;
+    }
+
+    private void showMessage(String title, String message) {
+        if (pauseOverlay != null) return; // the pause overlay takes priority
+        closePopup(); // only one at a time
+        openPopup = PopupLayer.open(mainPanel);
+        new MGButtonPopup().graft(openPopup.content(), MGHelpers.construct(new MGButtonPopup.Params(), p -> {
+            p.titleText = title;
+            p.messageText = message;
+            p.buttons.put("OK", MGHelpers.asAction(this::closePopup));
+        }));
     }
 
     private void closePopup() {

@@ -92,6 +92,7 @@ public class AppBuilder {
 
     private LobbyMeowFactsPresenter meowPresenter; // set in addLobbyScene, also used for failures
     private GameServer server; // only on the host; started the first time they host
+    private ClientSocketBroadcaster connection; // our socket to the server, closed when we leave
 
     public AppBuilder(Path appDataDir, SettingsDataAccessInterface settingsDataAccess) {
         this.playerDataAccess = new FilePlayerDataAccessObject(
@@ -249,6 +250,7 @@ public class AppBuilder {
                     "client-receiver");
             startDaemon(inbound, "client-queue");
             network.connect(new ClientRequestComposer(broadcaster, 0));
+            connection = broadcaster;
 
             show(LobbyViewModel.VIEW_NAME);
         } catch (Exception e) {
@@ -270,7 +272,15 @@ public class AppBuilder {
     }
 
     private void leaveLobby() {
-        network.disconnect(); // TODO: IMPLEMENTATION TASK no leave-lobby use case yet
+        network.disconnect();
+        if (connection != null) {
+            try {
+                connection.close();
+            } catch (java.io.IOException e) {
+                System.out.println("Could not close the connection: " + e.getMessage());
+            }
+            connection = null;
+        }
         show(MenuBuilder.VIEW_NAME);
     }
 }

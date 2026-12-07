@@ -61,7 +61,7 @@ public class MenuBuilder implements ISceneBuilder {
 
     public MenuBuilder addTitle(){
         var title = new JLabel("SET");
-        screenRegions.get(1).add(title);
+        screenRegions.get(N.getCode()).add(title);
 
         return this;
     }
