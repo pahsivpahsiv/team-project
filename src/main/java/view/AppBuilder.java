@@ -9,6 +9,7 @@ import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.no_sets.NoSetsClientPresenter;
 import interface_adapters.set_check.SetCheckClientController;
 import interface_adapters.set_check.SetCheckClientPresenter;
+import interface_adapters.set_username.SetUsernameController;
 import interface_adapters.set_username.SetUsernamePresenter;
 import interface_adapters.set_username.SetUsernameViewModel;
 import interface_adapters.start_game.StartGameClientController;
@@ -88,7 +89,7 @@ public class AppBuilder {
 
     public AppBuilder addLobbyScene() {
         var startGame = new StartGameClientController(network);
-        var meowFacts = new MeowFactsController(/* TODO: IMPLEMENTATION TASK - call the interactor locally */);
+        var meowFacts = new MeowFactsController(network); /* TODO: IMPLEMENTATION TASK - call the interactor locally */
         var startPresenter = new StartGamePresenter(boardViewModel, viewManagerModel); // switches to the game
         clientExecutors.put(START_GAME_RETURN,
                 d -> () -> startPresenter.prepareSuccessView((StartGameOutputData) d));
@@ -108,8 +109,9 @@ public class AppBuilder {
         var noSetsPresenter = new NoSetsClientPresenter(boardViewModel);
         clientExecutors.put(SET_CHECK_RETURN,
                 d -> () -> setCheckPresenter.prepareSuccessView((SetCheckOutputData) d));
-        clientExecutors.put(SET_CHECK_FAIL,
-                d -> () -> setCheckPresenter.prepareFailView((SetCheckFailData) d));
+        // temporarily commented as I don't know why it needs this
+//        clientExecutors.put(SET_CHECK_FAIL,
+//                d -> () -> setCheckPresenter.prepareFailView((String) d));
         clientExecutors.put(NO_SETS_RETURN,
                 d -> () -> noSetsPresenter.prepareSuccessView((SetsOutputData) d));
 
