@@ -6,6 +6,8 @@ import okhttp3.Response;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import use_case.meow_facts.ApiException;
+import use_case.meow_facts.MeowFactsDataAccessInterface;
 
 import java.io.IOException;
 

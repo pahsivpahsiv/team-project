@@ -1,7 +1,7 @@
 package UnitTest;
 
-import data_access.ApiException;
-import data_access.MeowFactsDataAccessInterface;
+import use_case.meow_facts.ApiException;
+import use_case.meow_facts.MeowFactsDataAccessInterface;
 import okhttp3.Request;
 import okhttp3.Response;
 

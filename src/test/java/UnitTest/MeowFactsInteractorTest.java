@@ -1,6 +1,6 @@
 package UnitTest;
 
-import data_access.MeowFactsDataAccessInterface;
+import use_case.meow_facts.MeowFactsDataAccessInterface;
 import entity.CardStuff;
 import interface_adapters.meow_facts.MeowFactsPresenter;
 import org.junit.jupiter.api.BeforeEach;
