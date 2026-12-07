@@ -80,21 +80,8 @@ public class GameState {
         return mode;
     }
 
-    public enum PlayerMode {
-        SINGLE_PLAYER,
-        MULTIPLAYER
-    }
-
     public void setMode(GameMode mode) {
         this.mode = Objects.requireNonNull(mode);
-    }
-
-    public PlayerMode getPlayerMode() {
-        return playerMode;
-    }
-
-    public void setPlayerMode(PlayerMode playerMode) {
-        this.playerMode = Objects.requireNonNull(playerMode);
     }
 
     public Player getPlayer(int id) {

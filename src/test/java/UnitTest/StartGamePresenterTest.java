@@ -28,7 +28,7 @@ class StartGamePresenterTest {
     void testPrepareSuccessView() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
-                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.PlayerMode.SINGLE,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
@@ -39,7 +39,7 @@ class StartGamePresenterTest {
         StartGameState state = viewModel.getState();
 
         assertEquals(GameState.GameMode.SET, state.getMode());
-        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+        assertEquals(GameState.PlayerMode.SINGLE,
                 state.getPlayerMode());
         assertEquals(GameState.GameStatus.PLAYING, state.getStatus());
         assertEquals(0, state.getTime());
@@ -52,7 +52,7 @@ class StartGamePresenterTest {
     void testPrepareSuccessViewAntiSet() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.ANTI_SET,
-                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.PlayerMode.SINGLE,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(4, 5, 6)
@@ -69,7 +69,7 @@ class StartGamePresenterTest {
     void testPrepareSuccessViewGhostSet() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.GHOST_SET,
-                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.PlayerMode.SINGLE,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(7, 8, 9)
@@ -99,7 +99,7 @@ class StartGamePresenterTest {
 
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
-                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.PlayerMode.SINGLE,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
@@ -115,7 +115,7 @@ class StartGamePresenterTest {
     void testFailureAfterSuccess() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
-                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.PlayerMode.SINGLE,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
@@ -137,7 +137,7 @@ class StartGamePresenterTest {
 
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
-                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.PlayerMode.SINGLE,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
@@ -163,7 +163,7 @@ class StartGamePresenterTest {
     void testSinglePlayerMode() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
-                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.PlayerMode.SINGLE,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
@@ -171,7 +171,7 @@ class StartGamePresenterTest {
 
         presenter.prepareSuccessView(outputData);
 
-        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+        assertEquals(GameState.PlayerMode.SINGLE,
                 viewModel.getState().getPlayerMode());
     }
 
@@ -179,7 +179,7 @@ class StartGamePresenterTest {
     void testMultiplayerMode() {
         StartGameOutputData outputData = new StartGameOutputData(
                 GameState.GameMode.SET,
-                GameState.PlayerMode.MULTIPLAYER,
+                GameState.PlayerMode.MULTI,
                 GameState.GameStatus.PLAYING,
                 0,
                 List.of(1, 2, 3)
@@ -187,7 +187,7 @@ class StartGamePresenterTest {
 
         presenter.prepareSuccessView(outputData);
 
-        assertEquals(GameState.PlayerMode.MULTIPLAYER,
+        assertEquals(GameState.PlayerMode.MULTI,
                 viewModel.getState().getPlayerMode());
     }
 }

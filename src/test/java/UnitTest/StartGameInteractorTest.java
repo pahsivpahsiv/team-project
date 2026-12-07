@@ -35,7 +35,7 @@ class StartGameInteractorTest {
                 new Player[]{player});
 
         gameState.setPlayerMode(
-                GameState.PlayerMode.SINGLE_PLAYER);
+                GameState.PlayerMode.SINGLE);
 
         interactor = new StartGameInteractor(
                 presenter, gameState);
@@ -128,7 +128,7 @@ class StartGameInteractorTest {
         assertEquals(GameState.GameMode.GHOST_SET,
                 presenter.outputData.mode());
 
-        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+        assertEquals(GameState.PlayerMode.SINGLE,
                 presenter.outputData.playerMode());
 
         assertEquals(GameState.GameStatus.PAUSED,
@@ -148,7 +148,7 @@ class StartGameInteractorTest {
     @Test
     void testPreserveSinglePlayerMode() {
         gameState.setPlayerMode(
-                GameState.PlayerMode.SINGLE_PLAYER);
+                GameState.PlayerMode.SINGLE);
 
         interactor.execute(new StartGameInputData(
                 GameState.GameMode.ANTI_SET));
@@ -156,19 +156,19 @@ class StartGameInteractorTest {
         assertEquals(GameState.GameMode.ANTI_SET,
                 gameState.getMode());
 
-        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+        assertEquals(GameState.PlayerMode.SINGLE,
                 gameState.getPlayerMode());
 
         assertNotNull(presenter.outputData);
 
-        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+        assertEquals(GameState.PlayerMode.SINGLE,
                 presenter.outputData.playerMode());
     }
 
     @Test
     void testPreserveMultiplayerMode() {
         gameState.setPlayerMode(
-                GameState.PlayerMode.MULTIPLAYER);
+                GameState.PlayerMode.MULTI);
 
         interactor.execute(new StartGameInputData(
                 GameState.GameMode.GHOST_SET));
@@ -176,12 +176,12 @@ class StartGameInteractorTest {
         assertEquals(GameState.GameMode.GHOST_SET,
                 gameState.getMode());
 
-        assertEquals(GameState.PlayerMode.MULTIPLAYER,
+        assertEquals(GameState.PlayerMode.MULTI,
                 gameState.getPlayerMode());
 
         assertNotNull(presenter.outputData);
 
-        assertEquals(GameState.PlayerMode.MULTIPLAYER,
+        assertEquals(GameState.PlayerMode.MULTI,
                 presenter.outputData.playerMode());
     }
 
@@ -220,7 +220,7 @@ class StartGameInteractorTest {
         assertEquals(GameState.GameMode.SET,
                 gameState.getMode());
 
-        assertEquals(GameState.PlayerMode.SINGLE_PLAYER,
+        assertEquals(GameState.PlayerMode.SINGLE,
                 gameState.getPlayerMode());
     }
 
