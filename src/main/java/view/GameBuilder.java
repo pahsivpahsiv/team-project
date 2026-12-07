@@ -5,6 +5,7 @@ import interface_adapters.board.BoardViewModel;
 import interface_adapters.board.BoardViewModelListener;
 import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.set_check.SetCheckClientController;
+import interface_adapters.pause_game.PauseGameClientController;
 import ui.MGHelpers;
 import ui.animation.TheForce;
 import ui.components.MGButtonPopup;
@@ -96,8 +97,12 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
             JPanel target = cardArea.map.get(i);
             target.setOpaque(false); // necessary for the shadow
         }
-
-        applyField(viewModel.getState().getField());
+        LinkedHashMap<Integer, int[]> fieldMap =
+                new LinkedHashMap<>();
+        for (int id : viewModel.getState().getField()) {
+            fieldMap.put(id, viewModel.getState().getCardMap().get(id));
+        }
+        applyField(fieldMap);
 
         return this;
     }
@@ -170,13 +175,18 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
 
     private void onStateChanged() {
         BoardState state = viewModel.getState();
+        LinkedHashMap<Integer, int[]> fieldMap =
+                new LinkedHashMap<>();
+        for (int id : viewModel.getState().getField()) {
+            fieldMap.put(id, viewModel.getState().getCardMap().get(id));
+        }
         switch (state.getLastEvent()) {
             case SET_ACCEPTED -> { pendingValid = true;  resultArrived = true; playOutcomeIfReady(); }
             case SET_REJECTED -> { pendingValid = false; resultArrived = true; playOutcomeIfReady(); }
             case SET_TAKEN_BY_OTHER, FIELD_REFRESHED -> {
                 // Someone else took a set (or No-sets dealt more). If it used one of my selected cards, drop my selection.
                 if (!resolvingSet && overlapsSelection(state.getLastCards())) resetSelection();
-                if (!resolvingSet) applyField(state.getField()); // otherwise applied after my own outcome
+                if (!resolvingSet) applyField(fieldMap); // otherwise applied after my own outcome
             }
             case PAUSED -> {
                 pauseClock();
@@ -202,9 +212,14 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
             TheForce.easeTiltTo(panel, tilt, tilt / 3, 0.25f);
         }
 
+        LinkedHashMap<Integer, int[]> fieldMap =
+                new LinkedHashMap<>();
+        for (int id : viewModel.getState().getField()) {
+            fieldMap.put(id, viewModel.getState().getCardMap().get(id));
+        }
         javax.swing.Timer pause = new javax.swing.Timer(800, e -> {
             resetSelection();
-            applyField(viewModel.getState().getField());
+            applyField(fieldMap);
         });
         pause.setRepeats(false);
         pause.start();
@@ -221,9 +236,9 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
     }
 
     /**
-     * Replaces all empty field slots with new cards and keeps existing ones idempotent, maintains ids, all the good
+     * Replaces all empty cardMap slots with new cards and keeps existing ones idempotent, maintains ids, all the good
      * stuff one might expect such a method to do! if it works
-     * @param field
+     * @param field ids of cards on the field mapped to characteristics
      */
     private void applyField(LinkedHashMap<Integer, int[]> field) {
         // haha look at me aren't I clever I know my data types haha haha aaaaaaaaaaa

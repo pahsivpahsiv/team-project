@@ -5,5 +5,8 @@ package use_case.end_game;
  */
 public interface EndGameInputBoundary {
 
-    void execute(int id);
+    /**
+     * Ends the game early for the player in the input data.
+     */
+    void execute(EndGameInputData inputData);
 }

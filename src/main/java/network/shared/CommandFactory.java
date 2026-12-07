@@ -26,14 +26,15 @@ public class CommandFactory {
 
     /**
      * Converts NetworkRequest to a GameCommand. Consider setting delay rather than timestamp.
-     * @param request
-     * @param playerId
-     * @return
+     * @param request the incoming request
+     * @param playerId id of the player it came from
+     * @return a GameCommand
      */
     public GameCommand convert(NetworkRequest request, int playerId){
         NetworkMessage data = decoder.decode(request);
         Runnable runnable = executors.get(request.type()).apply(data);
-        return new GameCommand(runnable, data, playerId, request.timestamp());
+        // default delay is currently 5000, can be changed as needed or taken as input
+        return new GameCommand(runnable, data, playerId, request.timestamp(), 5000);
     }
 
 
