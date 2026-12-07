@@ -71,6 +71,9 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
         setupListeners(parent, card, params);
 
         UIPartition cardPartition = new UIPartition(card, get3x3(), UIPartition.ImageType.SVG);
+        cardPartition.map.values().forEach(cell -> cell.setOpaque(false));
+
+        cardPartition.setColumnWeights(new double[]{1, 5, 1});
 
         // TODO: make this better and/or use a helper
         int[] componentSegments = switch(params.setParameters[1]){
@@ -80,17 +83,20 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
             default -> throw new IllegalStateException("Unexpected value of param 1: " + params.setParameters[1]);
         };
 
-        Color col = switch(params.setParameters[2]){
-            case 1 -> Color.red;
-            case 2 -> Color.blue;
-            case 3 -> Color.green;
-            default -> throw new IllegalStateException("Unexpected value of param 2: " + params.setParameters[2]);
-        };
+        Color col = SetPalette.shapeColor(params.setParameters[2], params.colorblind);
 
         for (int i : componentSegments) {
             ((SVGPanel)cardPartition.map.get(i)).setDocument( // TODO: avoid this cast
                     ImageService.getCardImage(params.setParameters[0], params.setParameters[3], col, col) // TODO: input the actual image and color
             );
+        }
+
+        // also adds a little color label
+        if (params.colorblind) {
+            JLabel tag = new JLabel(SetPalette.colorLetter(params.setParameters[2]));
+            tag.setForeground(col);
+            tag.setFont(tag.getFont().deriveFont(Font.BOLD));
+            cardPartition.map.get(NW.getCode()).add(tag);
         }
 
         // TODO: remove this, it does nothing
