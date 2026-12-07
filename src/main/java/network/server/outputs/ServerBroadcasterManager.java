@@ -12,9 +12,11 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ServerBroadcasterManager {
-    private final Map<Integer,ServerSocketBroadcaster> playerList = new HashMap<>();
+    // must be concurrent to maintain thread safety
+    private final ConcurrentHashMap<Integer,ServerSocketBroadcaster> playerList = new ConcurrentHashMap<>();
     private final ObjectMapper mapper;
 
     private MessageType currentMessageType;
@@ -42,6 +44,15 @@ public class ServerBroadcasterManager {
             System.out.println("(Server Presenter) Player added. ID: " + playerId);
             return 0;
         }
+    }
+
+    /**
+     * Removes a player's connection.
+     * @param playerId
+     */
+    public void removePlayer(int playerId) {
+        playerList.remove(playerId);
+        System.out.println("(Server Presenter) Player removed. ID: " + playerId);
     }
 
     /**

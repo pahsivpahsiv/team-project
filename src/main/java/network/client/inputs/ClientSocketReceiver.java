@@ -16,18 +16,22 @@ public class ClientSocketReceiver extends SocketReceiver {
     private final GameQueue destination;
     private final ObjectMapper mapper;
     private final Consumer<Integer> onPlayerId;
+    private final Runnable onDisconnect;
     public ClientSocketReceiver(Socket socket, GameQueue destination) throws IOException {
-        this(socket, destination, id -> { });
+        this(socket, destination, id -> { }, () -> { });
     }
 
     /**
      * @param onPlayerId called with the id the server gave this player, from the handshake
+     * @param onDisconnect callback when the connection closes
      */
-    public ClientSocketReceiver(Socket socket, GameQueue destination, Consumer<Integer> onPlayerId) throws IOException {
+    public ClientSocketReceiver(Socket socket, GameQueue destination, Consumer<Integer> onPlayerId,
+                                Runnable onDisconnect) throws IOException {
         super(socket);
         this.destination = destination;
         this.mapper = new ObjectMapper();
         this.onPlayerId = onPlayerId;
+        this.onDisconnect = onDisconnect;
     }
 
     @Override
@@ -44,5 +48,10 @@ public class ClientSocketReceiver extends SocketReceiver {
         } catch (NumberFormatException | NullPointerException e) {
             System.out.println("(ClientSocketReceiver) Unexpected handshake: " + message);
         }
+    }
+
+    @Override
+    protected void disconnected() {
+        onDisconnect.run();
     }
 }

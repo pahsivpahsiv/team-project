@@ -30,7 +30,6 @@ public class ImageService {
      */
     public static SVGDocument getCardImage(String collection, int index, Color fillColor, Color strokeColor) {
         URL url = null;
-        System.out.println(collection);
         if(collection.equals(DEFAULT_IMAGE_SUBDIRECTORY)) {
             ClassLoader classloader = Thread.currentThread().getContextClassLoader();
             try {

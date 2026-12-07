@@ -72,9 +72,9 @@ public class ClientConnector {
         return new ClientSocketReceiver(socket, destination);
     }
 
-    // overload that reports the ID back
-    public ClientSocketReceiver getReceiver(GameQueue destination, Consumer<Integer> onPlayerId) throws IOException {
-        System.out.println("(ClientConnector) Fetching receiver.");
-        return new ClientSocketReceiver(socket, destination, onPlayerId);
+    // overload that reports the ID back and callbacks (calls back?) when the connection closes
+    public ClientSocketReceiver getReceiver(GameQueue destination, Consumer<Integer> onPlayerId,
+                                            Runnable onDisconnect) throws IOException {
+        return new ClientSocketReceiver(socket, destination, onPlayerId, onDisconnect);
     }
 }

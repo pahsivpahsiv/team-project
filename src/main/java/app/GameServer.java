@@ -21,6 +21,8 @@ import use_case.pause_game.PauseGameInputData;
 import use_case.pause_game.PauseGameInteractor;
 import use_case.player_connected.PlayerConnectedInputData;
 import use_case.player_connected.PlayerConnectedInteractor;
+import use_case.player_disconnected.PlayerDisconnectedInputData;
+import use_case.player_disconnected.PlayerDisconnectedInteractor;
 import use_case.regular_end_game.RegularEndGameInteractor;
 import use_case.set_check.AntiSetChecker;
 import use_case.set_check.GhostSetChecker;
@@ -63,6 +65,7 @@ public class GameServer {
         var executors = new HashMap<MessageType, Function<NetworkMessage, Runnable>>();
 
         var playerConnected = new PlayerConnectedInteractor(presenter, gameState);
+        var playerDisconnected = new PlayerDisconnectedInteractor(presenter, gameState);
         var startGame = new StartGameInteractor(presenter, gameState);
         var pauseGame = new PauseGameInteractor(presenter, gameState);
         var endGame = new EndGameInteractor(presenter, gameState);
@@ -70,6 +73,10 @@ public class GameServer {
 
         executors.put(PLAYER_CONNECTED,
                 d -> () -> playerConnected.execute((PlayerConnectedInputData) d));
+        executors.put(PLAYER_DISCONNECTED, d -> () -> {
+            broadcasterManager.removePlayer(((PlayerDisconnectedInputData) d).playerId());
+            playerDisconnected.execute((PlayerDisconnectedInputData) d);
+        });
         executors.put(START_GAME, d -> () -> {
             if (gameState.getStatus() == GameState.GameStatus.ENDED) {
                 newRound();

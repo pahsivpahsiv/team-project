@@ -30,16 +30,23 @@ public abstract class SocketReceiver implements Runnable {
                 send(message);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            // Normal for this to occur when someone leaves the lobby so I removed the stack trace
+            System.out.println("(SocketReceiver) Connection closed: " + e.getMessage());
         } finally {
             try {
                 socket.close();
             } catch (IOException e) {
                 e.printStackTrace();
             }
+            disconnected();
         }
     }
     protected abstract void send(String message);
     protected abstract void handshake(String message);
 
+    /**
+     * Called when the connection closes for some reason
+     */
+    protected void disconnected() {
+    }
 }

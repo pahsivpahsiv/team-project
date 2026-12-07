@@ -4,6 +4,9 @@ import entity.GameState;
 import entity.Player;
 import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
+import use_case.regular_end_game.PlayerResult;
+
+import java.util.ArrayList;
 
 /**
  * Lets a player stop the current game early
@@ -38,11 +41,17 @@ public class EndGameInteractor implements EndGameInputBoundary {
         gameState.setStatus(GameState.GameStatus.ENDED);
         gameState.stopClock(System.nanoTime());
 
+        ArrayList<PlayerResult> results = new ArrayList<>();
+        for (Player p : gameState.getPlayers()) {
+            results.add(new PlayerResult(p.getId(), p.getUsername(), p.getScore(), p.getBestTime()));
+        }
+
         EndGameOutputData outputData = new EndGameOutputData(
                 player.getId(),
                 player.getUsername(),
                 player.getScore(),
-                gameState.getTime());
+                gameState.getTime(),
+                results);
 
         endGamePresenter.prepareSuccessView(MessageType.EARLY_END_GAME_RETURN, outputData);
     }

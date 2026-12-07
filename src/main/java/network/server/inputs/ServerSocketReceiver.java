@@ -5,11 +5,13 @@ import network.shared.GameQueue;
 import network.shared.SocketReceiver;
 import tools.jackson.databind.ObjectMapper;
 import use_case.player_connected.PlayerConnectedInputData;
+import use_case.player_disconnected.PlayerDisconnectedInputData;
 
 import java.io.IOException;
 import java.net.Socket;
 
 import static network.messages.MessageType.PLAYER_CONNECTED;
+import static network.messages.MessageType.PLAYER_DISCONNECTED;
 
 /**
  * Implements SocketReceiver.
@@ -41,6 +43,15 @@ public class ServerSocketReceiver extends SocketReceiver {
                 0L,
                 PLAYER_CONNECTED,
                 mapper.valueToTree(new PlayerConnectedInputData(message, playerId)));
+        queue.incomingMessage(request, playerId);
+    }
+
+    @Override
+    protected void disconnected() {
+        NetworkRequest request = new NetworkRequest(
+                0L,
+                PLAYER_DISCONNECTED,
+                mapper.valueToTree(new PlayerDisconnectedInputData(playerId)));
         queue.incomingMessage(request, playerId);
     }
 }

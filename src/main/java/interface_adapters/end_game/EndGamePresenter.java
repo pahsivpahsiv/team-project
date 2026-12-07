@@ -24,8 +24,7 @@ public class EndGamePresenter implements EndGameOutputBoundary {
         state.setUsername(outputData.username());
         state.setScore(outputData.score());
         state.setTimePlayed(outputData.timePlayed());
-        state.setRows(new ArrayList<>(List.of(new ScoreboardRow(1, outputData.username(), outputData.score(),
-                ScoreboardRow.formatTime(-1)))));
+        state.setRows(ScoreboardRow.ranked(outputData.results()));
         state.setErrorMessage(null);
         endGameViewModel.notifyStateChanged();
     }

@@ -12,8 +12,11 @@ import tools.jackson.databind.ObjectMapper;
 import use_case.end_game.EndGameInputData;
 import use_case.end_game.EndGameInteractor;
 import use_case.end_game.EndGameOutputData;
+import use_case.regular_end_game.PlayerResult;
 
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -64,6 +67,7 @@ public class EndGameInteractorTest {
         assertEquals(1, presenter.successData.id());
         assertEquals(2, presenter.successData.score());
         assertEquals(120, presenter.successData.timePlayed());
+        assertEquals(new ArrayList<>(List.of(new PlayerResult(1, "alice", 2, -1))), presenter.successData.results());
     }
 
     @Test

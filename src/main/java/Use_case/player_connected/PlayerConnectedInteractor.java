@@ -22,6 +22,7 @@ public class PlayerConnectedInteractor implements PlayerConnectedInputBoundary {
     public void execute(PlayerConnectedInputData inputData){
         Player player = new Player(inputData.username(), inputData.playerId());
         game.addPlayer(player);
-        presenter.prepareSuccessView(MessageType.PLAYER_CONNECTED_RETURN, new PlayerConnectedOutputData(inputData.playerId()));
+        presenter.prepareSuccessView(MessageType.PLAYER_CONNECTED_RETURN,
+                new PlayerConnectedOutputData(inputData.playerId(), game.getUsernames()));
     }
 }

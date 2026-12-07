@@ -6,7 +6,6 @@ import use_case.regular_end_game.RegularEndGameOutputBoundary;
 import use_case.regular_end_game.RegularEndGameOutputData;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 
 /**
  * The presenter for the Regular End Game use case.
@@ -21,20 +20,10 @@ public class RegularEndGamePresenter implements RegularEndGameOutputBoundary {
 
     @Override
     public void prepareSuccessView(RegularEndGameOutputData outputData) {
-        ArrayList<PlayerResult> sorted = new ArrayList<>(outputData.results());
-        sorted.sort(Comparator.comparingInt(PlayerResult::score).reversed());
-
-        ArrayList<ScoreboardRow> rows = new ArrayList<>();
+        ArrayList<ScoreboardRow> rows = ScoreboardRow.ranked(outputData.results());
         ArrayList<String> winnerNames = new ArrayList<>();
-        for (int i = 0; i < sorted.size(); i++) {
-            PlayerResult result = sorted.get(i);
-            // Tied players share ranks
-            int rank = (i > 0 && result.score() == sorted.get(i - 1).score())
-                    ? rows.get(i - 1).rank()
-                    : i + 1;
-            rows.add(new ScoreboardRow(rank, result.username(), result.score(),
-                    ScoreboardRow.formatTime(result.bestTime())));
 
+        for (PlayerResult result : outputData.results()) {
             if (outputData.winnerIds().contains(result.id())) {
                 winnerNames.add(result.username());
             }

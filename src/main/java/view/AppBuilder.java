@@ -17,6 +17,8 @@ import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.no_sets.NoSetsClientPresenter;
 import interface_adapters.pause_game.PauseGameClientController;
 import interface_adapters.pause_game.PauseGamePresenter;
+import interface_adapters.player_connected.PlayerConnectedPresenter;
+import interface_adapters.player_disconnected.PlayerDisconnectedPresenter;
 import interface_adapters.regular_end_game.RegularEndGamePresenter;
 import interface_adapters.regular_end_game.RegularEndGameViewModel;
 import interface_adapters.set_check.SetCheckClientController;
@@ -45,6 +47,8 @@ import use_case.end_game.EndGameOutputData;
 import use_case.meow_facts.MeowFactsOutputData;
 import use_case.no_sets.SetsOutputData;
 import use_case.pause_game.PauseGameOutputData;
+import use_case.player_connected.PlayerConnectedOutputData;
+import use_case.player_disconnected.PlayerDisconnectedOutputData;
 import use_case.regular_end_game.RegularEndGameOutputData;
 import use_case.set_check.SetCheckOutputData;
 import use_case.set_username.SetUsernameInteractor;
@@ -142,7 +146,12 @@ public class AppBuilder {
                 d -> () -> startPresenter.prepareSuccessView((StartGameOutputData) d));
         clientExecutors.put(MEOW_FACTS_RETURN,
                 d -> () -> meowPresenter.prepareSuccessView((MeowFactsOutputData) d));
-        // TODO: IMPLEMENTATION TASK - LOBBY_UPDATE_RETURN -> a presenter that fills lobbyViewModel's player list
+        var joinedPresenter = new PlayerConnectedPresenter(lobbyViewModel);
+        var leftPresenter = new PlayerDisconnectedPresenter(lobbyViewModel);
+        clientExecutors.put(PLAYER_CONNECTED_RETURN,
+                d -> () -> joinedPresenter.prepareSuccessView((PlayerConnectedOutputData) d));
+        clientExecutors.put(PLAYER_DISCONNECTED_RETURN,
+                d -> () -> leftPresenter.prepareSuccessView((PlayerDisconnectedOutputData) d));
 
         sceneLoader.register(LobbyViewModel.VIEW_NAME, new LobbyBuilder(
                 lobbyViewModel, startGame, meowFacts, this::leaveLobby));
@@ -245,18 +254,34 @@ public class AppBuilder {
 
             GameQueue inbound = new GameQueue(new CommandFactory(clientExecutors), new LinkedBlockingQueue<>());
 
+            connection = broadcaster;
+
             // server gives us back an id
-            startDaemon(connector.getReceiver(inbound, id -> boardViewModel.getState().setPlayerId(id)),
+            startDaemon(connector.getReceiver(inbound,
+                    id -> boardViewModel.getState().setPlayerId(id),
+                    () -> SwingUtilities.invokeLater(() -> lostHost(broadcaster))),
                     "client-receiver");
             startDaemon(inbound, "client-queue");
             network.connect(new ClientRequestComposer(broadcaster, 0));
-            connection = broadcaster;
 
             show(LobbyViewModel.VIEW_NAME);
         } catch (Exception e) {
             // TODO: probably show this in the join popup
             System.out.println("Could not connect: " + e.getMessage());
         }
+    }
+
+    /**
+     * Runs when a connection closes. If the connection didn't change, the host died and we did nothing wrong
+     */
+    private void lostHost(ClientSocketBroadcaster closed) {
+        if (connection != closed) {
+            return; // pressed leave lobby or joined a different lobby somehow idk you tell me how that happened
+        }
+        leaveLobby();
+        JOptionPane.showMessageDialog(application,
+                "Lost the connection to the host, so the game has come to an unceremonious end.",
+                "Disconnected", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private String username() {
@@ -281,6 +306,8 @@ public class AppBuilder {
             }
             connection = null;
         }
+        lobbyViewModel.getState().setHost(false);
+        lobbyViewModel.getState().setPlayers(new ArrayList<>());
         show(MenuBuilder.VIEW_NAME);
     }
 }

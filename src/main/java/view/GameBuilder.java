@@ -131,7 +131,7 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
 
         if(selectedCards.containsKey(target)) {
             selectedCards.remove(target);
-            target.setBorder(new BevelBorder(BevelBorder.LOWERED, Color.GRAY, Color.WHITE));
+            target.setBorder(null);
         }
         else {
             selectedCards.put(target, cardIdOf.get(target));
@@ -231,7 +231,7 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
         for (JPanel panel : selectedCards.keySet()) {
             TheForce.easeTiltTo(panel, 0f, 0f, 0.25f);
             TheForce.moveToScale(panel, 1f, 0.4f); // animates back to its cell and puts it back in the layout
-            panel.setBorder(new BevelBorder(BevelBorder.LOWERED, Color.GRAY, Color.WHITE));
+            panel.setBorder(null);
         }
         selectedCards.clear();
         resolvingSet = false;
@@ -370,7 +370,7 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
             if (viewModel.getState().isPaused()) pauseController.resume();
             else pauseController.pause();
         });
-        screenRegions.get(NE.getCode()).add(pause);
+        screenRegions.get(NW.getCode()).add(pause);
         return this;
     }
 

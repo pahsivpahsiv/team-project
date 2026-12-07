@@ -46,7 +46,11 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
     private Map<Integer, JPanel> screenRegions;
 
     public LobbyBuilder addScreenRegions(){
-        var partition = new UIPartition(mainPanel, UIPartitionConstants.get3x3(), UIPartition.ImageType.Default);
+        var partition = new UIPartition(mainPanel, new int[][]{
+                {N.getCode(), N.getCode(), N.getCode()}, // two N
+                {W.getCode(), CENTER.getCode(), E.getCode()},
+                {SW.getCode(), S.getCode(), SE.getCode()},
+        }, UIPartition.ImageType.Default);
         screenRegions = partition.map;
 
         // Debug to display screen regions
@@ -83,7 +87,7 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
     }
 
     public LobbyBuilder addMeowFacts() {
-        meowFact = new JLabel(viewModel.getState().getMeowFact());
+        meowFact = new JLabel(wrapped(viewModel.getState().getMeowFact()));
         screenRegions.get(N.getCode()).add(meowFact);
         meowFactsController.execute();
 
@@ -110,7 +114,7 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
     public void stateChanged() {
         SwingUtilities.invokeLater(() -> {
             LobbyState s = viewModel.getState();
-            meowFact.setText(s.getMeowFact());
+            meowFact.setText(wrapped(s.getMeowFact()));
             startGame.setEnabled(s.isHost());
             refreshPlayers();
             if (s.getErrorMessage() != null) JOptionPane.showMessageDialog(mainPanel, s.getErrorMessage());
@@ -126,5 +130,11 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
             cell.revalidate();
             cell.repaint();
         }
+    }
+
+    // Apparently this is how you wrap a JLabel??
+    private static String wrapped(String text) {
+        String safe = text == null ? "" : text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        return "<html><div style='width: 500px; text-align: center'>" + safe + "</div></html>";
     }
 }

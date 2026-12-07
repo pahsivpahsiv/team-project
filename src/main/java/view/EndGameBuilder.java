@@ -72,7 +72,11 @@ public class EndGameBuilder implements ISceneBuilder {
     private Map<Integer, JPanel> screenRegions;
 
     public EndGameBuilder addScreenRegions() {
-        var partition = new UIPartition(mainPanel, get3x3(), UIPartition.ImageType.Default);
+        var partition = new UIPartition(mainPanel, new int[][]{
+                {NW.getCode(), N.getCode(), NE.getCode()},
+                {W.getCode(), CENTER.getCode(), E.getCode()},
+                {SW.getCode(), SW.getCode(), SE.getCode()}, // double SW
+        }, UIPartition.ImageType.Default);
         screenRegions = partition.map;
         return this;
     }
@@ -102,6 +106,7 @@ public class EndGameBuilder implements ISceneBuilder {
         table.setFillsViewportHeight(true);
         table.getTableHeader().setReorderingAllowed(false);
         table.setPreferredScrollableViewportSize(new Dimension(250, 130));
+        table.getColumnModel().getColumn(0).setMaxWidth(30); // rank column, could do with not being hardcoded
 
         screenRegions.get(CENTER.getCode()).add(new JScrollPane(table));
         return this;
@@ -128,7 +133,7 @@ public class EndGameBuilder implements ISceneBuilder {
             render("Finished!", winner(regular.getWinnerNames()), regular.getRows());
         } else {
             EndGameState early = earlyViewModel.getState();
-            render("Game Ended.", "No contest.", early.getRows());
+            render("Game Ended.", endedBy(early.getUsername()), early.getRows());
         }
         return this;
     }
@@ -168,8 +173,12 @@ public class EndGameBuilder implements ISceneBuilder {
                 showError(s.getErrorMessage());
                 return;
             }
-            render("Game Ended.", "No contest.", s.getRows());
+            render("Game Ended.", endedBy(s.getUsername()), s.getRows());
         });
+    }
+
+    private static String endedBy(String username) {
+        return username == null || username.isBlank() ? "Ended early." : "Ended early by " + username + ".";
     }
 
     private PopupLayer openPopup;

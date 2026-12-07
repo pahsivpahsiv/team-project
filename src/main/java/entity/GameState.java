@@ -3,6 +3,7 @@ package entity;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
@@ -42,7 +43,7 @@ public class GameState {
         this.cardStuff = Objects.requireNonNull(cardStuff);
         this.status = GameStatus.PLAYING;
         this.mode = Objects.requireNonNull(mode);
-        HashMap<Integer, Player> hashPlayers = new HashMap<>();
+        LinkedHashMap<Integer, Player> hashPlayers = new LinkedHashMap<>(); // has to be linked to preserve lobby order
         for (Player player : players) {
             if (hashPlayers.containsKey(player.getId())) {
                 throw new IllegalArgumentException(
@@ -165,5 +166,13 @@ public class GameState {
 
     public void removePlayer(int id) {
         players.remove(id);
+    }
+
+    public ArrayList<String> getUsernames() {
+        ArrayList<String> usernames = new ArrayList<>();
+        for (Player player : players.values()) {
+            usernames.add(player.getUsername());
+        }
+        return usernames;
     }
 }
