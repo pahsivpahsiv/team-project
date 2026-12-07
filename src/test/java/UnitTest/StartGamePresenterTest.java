@@ -44,7 +44,7 @@ class StartGamePresenterTest {
         order.add(3);
 
         return new StartGameOutputData(
-                GameState.GameMode.SET,
+                GameState.GameMode.ANTI_SET,
                 GameState.PlayerMode.SINGLE_PLAYER,
                 GameState.GameStatus.PLAYING,
                 0,
@@ -67,6 +67,7 @@ class StartGamePresenterTest {
 
         assertEquals(BoardState.BoardEvent.GAME_STARTED,
                 state.getLastEvent());
+        assertEquals(4, state.getSetSize());
     }
 
     @Test
