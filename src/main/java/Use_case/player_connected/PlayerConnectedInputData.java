@@ -4,5 +4,5 @@ import network.messages.NetworkMessage;
 
 import java.net.Socket;
 
-public record PlayerConnectedInputData(int playerId, Socket socket)  implements NetworkMessage {
+public record PlayerConnectedInputData(String username)  implements NetworkMessage {
 }

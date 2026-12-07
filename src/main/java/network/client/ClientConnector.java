@@ -1,6 +1,5 @@
 package network.client;
 
-import network.client.inputs.ClientEntryPoint;
 import network.client.inputs.ClientSocketReceiver;
 import network.client.outputs.ClientSocketBroadcaster;
 import network.shared.GameQueue;

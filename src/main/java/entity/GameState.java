@@ -106,14 +106,6 @@ public class GameState {
         return new ArrayList<>(this.players.values());
     }
 
-    public PlayerMode getPlayerMode() {
-        return playerMode;
-    }
-
-    public void setPlayerMode(PlayerMode playerMode) {
-        this.playerMode = playerMode;
-    }
-
     public void addPlayer(Player player) {
         if (players.containsKey(player.getId())) {
             throw new IllegalArgumentException(
