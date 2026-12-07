@@ -1,8 +1,13 @@
 package interface_adapters.settings;
 
+import entity.GameState;
 import use_case.update_settings.SettingsData;
+import use_case.update_settings.Theme;
 import use_case.update_settings.UpdateSettingsOutputBoundary;
 import use_case.update_settings.UpdateSettingsOutputData;
+
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class SettingsPresenter implements UpdateSettingsOutputBoundary {
 
@@ -17,10 +22,12 @@ public class SettingsPresenter implements UpdateSettingsOutputBoundary {
         SettingsState state = settingsViewModel.getState();
         SettingsData settings = outputData.settings();
 
-        state.setTheme(settings.theme());
+        state.setTheme(settings.theme().name());
+        state.setThemeOptions((ArrayList<String>) Arrays.stream(Theme.values()).map(Enum::name).toList());
         state.setReduceMotion(settings.reduceMotion());
         state.setColorblind(settings.colorblind());
-        state.setDefaultMode(settings.defaultMode());
+        state.setDefaultMode(settings.defaultMode().name());
+        state.setDefaultModeOptions((ArrayList<String>) Arrays.stream(GameState.GameMode.values()).map(Enum::name).toList());
         state.setErrorMessage(null);
 
         settingsViewModel.notifyStateChanged();

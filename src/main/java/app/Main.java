@@ -1,5 +1,6 @@
 package app;
 
+import data_access.FileSettingsDataAccessObject;
 import view.AppBuilder;
 import view.MenuBuilder;
 import view.SceneLoader;
@@ -32,9 +33,11 @@ public class Main {
 
         // --------------------------= Swing // UI Setup =---------------------------
 
-        FlatLafSetup.init();
+        FileSettingsDataAccessObject settingsDataAccess = new FileSettingsDataAccessObject(
+                appDataDir.resolve("settings.properties").toString());
+        FlatLafSetup.apply(settingsDataAccess.load().theme());
 
-        JFrame application = new AppBuilder(appDataDir)
+        JFrame application = new AppBuilder(appDataDir, settingsDataAccess)
                 .setupApplication()
                 .addMenuScene()
                 .addSettingsScene()

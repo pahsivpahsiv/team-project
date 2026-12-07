@@ -13,8 +13,8 @@ public class SettingsController {
         this.updateSettingsInteractor = updateSettingsInteractor;
     }
 
-    public void setTheme(Theme theme) {
-        updateSettingsInteractor.execute(new UpdateSettingsInputData(theme, null, null, null));
+    public void setTheme(String theme) {
+        updateSettingsInteractor.execute(new UpdateSettingsInputData(Theme.valueOf(theme), null, null, null));
     }
 
     public void setReduceMotion(boolean reduceMotion) {
@@ -25,7 +25,8 @@ public class SettingsController {
         updateSettingsInteractor.execute(new UpdateSettingsInputData(null, null, colorblind, null));
     }
 
-    public void setDefaultMode(GameState.GameMode defaultMode) {
-        updateSettingsInteractor.execute(new UpdateSettingsInputData(null, null, null, defaultMode));
+    public void setDefaultMode(String defaultMode) {
+        updateSettingsInteractor.execute(
+                new UpdateSettingsInputData(null, null, null, GameState.GameMode.valueOf(defaultMode)));
     }
 }

@@ -46,33 +46,34 @@ public class FileSettingsDataAccessObject implements SettingsDataAccessInterface
         }
 
         return new SettingsData(
-                parseEnum(Theme.class, properties.getProperty(THEME).describeConstable(), DEFAULTS.theme()),
+                parseEnum(Theme.class, Optional.ofNullable(properties.getProperty(THEME)), DEFAULTS.theme()),
                 parseBoolean(properties.getProperty(REDUCE_MOTION), DEFAULTS.reduceMotion()),
                 parseBoolean(properties.getProperty(COLORBLIND), DEFAULTS.colorblind()),
-                parseEnum(GameState.GameMode.class, properties.getProperty(DEFAULT_MODE).describeConstable(), DEFAULTS.defaultMode()));
+                parseEnum(GameState.GameMode.class, Optional.ofNullable(properties.getProperty(DEFAULT_MODE)),
+                        DEFAULTS.defaultMode()));
     }
 
 
     /**
      * A common method for all enums since they can't have another base class
-     * taken from https://stackoverflow.com/a/1723239, I made it take an optional so the things above have to describe
-     * constables whatever that means don't ask me I couldn't tell you
+     * taken from https://stackoverflow.com/a/1723239, I made it take an optional because we need to check nullity
+     * (nullity? probably a word, I know it means something in linalg!)
      * @param <T> Enum type
      * @param c enum type. All enums must be all caps.
      * @param value case-insensitive
      * @param fallback fallback value if value is null
-     * @return corresponding enum, or null
+     * @return corresponding enum, or fallback
      */
     public static <T extends Enum<T>> T parseEnum(Class<T> c, Optional<String> value, T fallback) {
-        if(value.isPresent()) return fallback;
+        if(value.isEmpty()) return fallback;
         String evaluated = value.get();
-        if( c != null && evaluated != null ) {
+        if(c != null) {
             try {
                 return Enum.valueOf(c, evaluated.trim().toUpperCase());
             } catch(IllegalArgumentException ex) {
             }
         }
-        return null;
+        return fallback;
     }
 
     private static boolean parseBoolean(String value, boolean fallback) {

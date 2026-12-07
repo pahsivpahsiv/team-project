@@ -1,22 +1,31 @@
 package interface_adapters.settings;
 
-import entity.GameState;
-import use_case.update_settings.Theme;
+import java.util.ArrayList;
 
 public class SettingsState {
 
-    private Theme theme;
+    private String theme;
+    private ArrayList<String> themeOptions = new ArrayList<>();
     private boolean reduceMotion;
     private boolean colorblind;
-    private GameState.GameMode defaultMode;
+    private String defaultMode;
+    private ArrayList<String> defaultModeOptions = new ArrayList<>();
     private String errorMessage;
 
-    public Theme getTheme() {
+    public String getTheme() {
         return theme;
     }
 
-    public void setTheme(Theme theme) {
+    public void setTheme(String theme) {
         this.theme = theme;
+    }
+
+    public ArrayList<String> getThemeOptions() {
+        return themeOptions;
+    }
+
+    public void setThemeOptions(ArrayList<String> themeOptions) {
+        this.themeOptions = themeOptions;
     }
 
     public boolean isReduceMotion() {
@@ -35,12 +44,20 @@ public class SettingsState {
         this.colorblind = colorblind;
     }
 
-    public GameState.GameMode getDefaultMode() {
+    public String getDefaultMode() {
         return defaultMode;
     }
 
-    public void setDefaultMode(GameState.GameMode defaultMode) {
+    public void setDefaultMode(String defaultMode) {
         this.defaultMode = defaultMode;
+    }
+
+    public ArrayList<String> getDefaultModeOptions() {
+        return defaultModeOptions;
+    }
+
+    public void setDefaultModeOptions(ArrayList<String> defaultModeOptions) {
+        this.defaultModeOptions = defaultModeOptions;
     }
 
     public String getErrorMessage() {
