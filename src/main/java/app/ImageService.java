@@ -28,12 +28,13 @@ public class ImageService {
      * @param strokeColor The color with which to shade this image's ßtroke section
      * @return
      */
-    public static SVGDocument getCardImage(String collection, int index, Color fillColor, Color strokeColor) {
+    public static SVGDocument getCardImage(String collection, int index, int index2, Color fillColor, Color strokeColor) {
         URL url = null;
         if(collection.equals(DEFAULT_IMAGE_SUBDIRECTORY)) {
             ClassLoader classloader = Thread.currentThread().getContextClassLoader();
             try {
-                url = classloader.getResource("images/" + index + ".svg");
+                url = classloader.getResource("images/" + index + "_" + index2 + ".svg");
+                System.out.println(url);
             } catch (NullPointerException e) {
                 System.out.println("Set component index was out of range or in-built images directory does not exist");
                 throw new RuntimeException(e);
@@ -55,7 +56,7 @@ public class ImageService {
         }
         if(url == null) {
             System.out.println("WARNING: you attempted to access " + collection + " but images were either not found " +
-                    "by the provided name " + index + ".svg or the directory does not exist.");
+                    "by the provided name " + index + "_" + index2 + ".svg or the directory does not exist.");
             return null;
         }
         try {
@@ -71,6 +72,10 @@ public class ImageService {
             return loader.load(
                     Objects.requireNonNull(url, "SVG file not found"),
                     LoaderContext.builder().preProcessor(processor).build());
+//            return loader.load(
+//                    Objects.requireNonNull(url, "SVG file not found"),
+//                    LoaderContext.builder().build());
+
         } catch (Exception e) { // TODO: catch more potential exceptions
             System.out.println("Could not read image from " + collection + " index " + index);
             throw new RuntimeException(e);
@@ -81,10 +86,10 @@ public class ImageService {
 
     // Overrides
 
-    public static SVGDocument getCardImage(int index) {
-        return getCardImage(DEFAULT_IMAGE_SUBDIRECTORY, index, Color.white, Color.black);
+    public static SVGDocument getCardImage(int index, int index2) {
+        return getCardImage(DEFAULT_IMAGE_SUBDIRECTORY, index, index2, Color.white, Color.black);
     }
-    public static SVGDocument getCardImage(int index, Color fillColor, Color strokeColor) {
-        return getCardImage(DEFAULT_IMAGE_SUBDIRECTORY, index, fillColor, strokeColor);
+    public static SVGDocument getCardImage(int index, int index2, Color fillColor, Color strokeColor) {
+        return getCardImage(DEFAULT_IMAGE_SUBDIRECTORY, index, index2, fillColor, strokeColor);
     }
 }

@@ -45,6 +45,8 @@ public class StartGameInteractor
         for (Card card : gameState.getCardStuff().getCards(cards)) {
             cardMap.put(card.getId(),
                     card.getCharacteristics().clone());
+            System.out.println("ID: "+ card.getId());
+            System.out.println(Arrays.toString(card.getCharacteristics().clone()));
         }
 
         StartGameOutputData outputData =

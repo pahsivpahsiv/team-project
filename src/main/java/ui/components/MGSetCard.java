@@ -70,7 +70,7 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
 
         for (int i : componentSegments) {
             ((SVGPanel)cardPartition.map.get(i)).setDocument( // TODO: avoid this cast
-                    ImageService.getCardImage(params.setParameters[0], col, col) // TODO: input the actual image and color
+                    ImageService.getCardImage(params.setParameters[0], params.setParameters[1], col, col) // TODO: input the actual image and color
             );
         }
 
