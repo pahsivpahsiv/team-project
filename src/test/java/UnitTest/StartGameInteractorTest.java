@@ -137,12 +137,12 @@ class StartGameInteractorTest {
         assertEquals(50, presenter.outputData.time());
 
         assertEquals(cardStuff.getField(),
-                new ArrayList<>(presenter.outputData.field().keySet()));
+                new ArrayList<>(presenter.outputData.field()));
 
         for (var card : cardStuff.getCards(cardStuff.getField())) {
             assertArrayEquals(
                     card.getCharacteristics(),
-                    presenter.outputData.field().get(card.getId()));
+                    presenter.outputData.cardMap().get(card.getId()));
         }
 
         assertEquals(MessageType.START_GAME_RETURN,

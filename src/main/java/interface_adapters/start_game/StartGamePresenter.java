@@ -1,5 +1,6 @@
 package interface_adapters.start_game;
 
+import entity.GameState;
 import interface_adapters.ViewManagerModel;
 import interface_adapters.board.BoardState;
 import interface_adapters.board.BoardViewModel;
@@ -27,8 +28,17 @@ public class StartGamePresenter
 
         state.setStatus(outputData.status());
         state.setTime(outputData.time());
+        state.setCardMap(outputData.cardMap());
         state.setField(outputData.field());
         state.setErrorMessage(null);
+        if (outputData.mode().equals(GameState.GameMode.ANTI_SET)) {
+            state.setSetSize(4);
+        } else if (outputData.mode().equals(GameState.GameMode.GHOST_SET)) {
+            state.setSetSize(6);
+        } else {
+            state.setSetSize(3);
+        }
+
         state.setLastEvent(BoardState.BoardEvent.GAME_STARTED);
 
         boardViewModel.notifyStateChanged();

@@ -3,6 +3,7 @@ package use_case.start_game;
 import entity.GameState;
 import network.messages.NetworkMessage;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
 public record StartGameOutputData(
@@ -10,16 +11,17 @@ public record StartGameOutputData(
         GameState.PlayerMode playerMode,
         GameState.GameStatus status,
         long time,
-        LinkedHashMap<Integer, int[]> field
+        LinkedHashMap<Integer, int[]> cardMap,
+        ArrayList<Integer> field
 ) implements NetworkMessage {
 
     public StartGameOutputData {
-        field = copyField(field);
+        cardMap = copyField(cardMap);
     }
 
     @Override
-    public LinkedHashMap<Integer, int[]> field() {
-        return copyField(field);
+    public LinkedHashMap<Integer, int[]> cardMap() {
+        return copyField(cardMap);
     }
 
     private static LinkedHashMap<Integer, int[]> copyField(

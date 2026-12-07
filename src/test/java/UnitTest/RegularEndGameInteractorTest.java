@@ -3,13 +3,18 @@ package UnitTest;
 import entity.CardStuff;
 import entity.GameState;
 import entity.Player;
+import network.messages.MessageType;
+import network.messages.NetworkMessage;
+import network.server.outputs.ServerOutputBoundary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import use_case.regular_end_game.PlayerResult;
 import use_case.regular_end_game.RegularEndGameInteractor;
-import use_case.regular_end_game.RegularEndGameOutputBoundary;
 import use_case.regular_end_game.RegularEndGameOutputData;
 
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -61,6 +66,7 @@ public class RegularEndGameInteractorTest {
         assertEquals(GameState.GameStatus.ENDED, gameState.getStatus());
         assertNull(presenter.errorMessage);
         assertNotNull(presenter.outputData);
+        assertEquals(MessageType.END_GAME_RETURN, presenter.type);
         assertEquals(300, presenter.outputData.timePlayed());
         assertEquals(2, presenter.outputData.results().size());
         assertEquals(new ArrayList<>(Arrays.asList(1)), presenter.outputData.winnerIds());
@@ -74,7 +80,7 @@ public class RegularEndGameInteractorTest {
         assertEquals(300, alice.getBestTime());
         assertEquals(300, bob.getBestTime());
         for (PlayerResult result : presenter.outputData.results()) {
-            assertEquals(300, result.getBestTime());
+            assertEquals(300, result.bestTime());
         }
     }
 
@@ -96,9 +102,10 @@ public class RegularEndGameInteractorTest {
     void testDeckNotEmpty() {
         new RegularEndGameInteractor(presenter, gameState, ids -> false).execute();
 
+        // Not over yet is the normal case, so nothing is sent to the players.
         assertEquals(GameState.GameStatus.PLAYING, gameState.getStatus());
         assertNull(presenter.outputData);
-        assertEquals("The deck still has cards.", presenter.errorMessage);
+        assertNull(presenter.errorMessage);
     }
 
     @Test
@@ -108,7 +115,7 @@ public class RegularEndGameInteractorTest {
 
         assertEquals(GameState.GameStatus.PLAYING, gameState.getStatus());
         assertNull(presenter.outputData);
-        assertEquals("There is still a set on the field.", presenter.errorMessage);
+        assertNull(presenter.errorMessage);
     }
 
     @Test
@@ -130,7 +137,8 @@ public class RegularEndGameInteractorTest {
 
         new RegularEndGameInteractor(presenter, gameState).execute();
 
-        assertEquals("There is still a set on the field.", presenter.errorMessage);
+        assertEquals(GameState.GameStatus.PLAYING, gameState.getStatus());
+        assertNull(presenter.outputData);
     }
 
     @Test
@@ -167,22 +175,43 @@ public class RegularEndGameInteractorTest {
         assertEquals(GameState.GameStatus.ENDED, gameState.getStatus());
     }
 
+    @Test
+    void testResultsReceivedSuccessfully() {
+        // The server turns the output into JSON and the client turns it back, the same way
+        emptyDeck();
+        new RegularEndGameInteractor(presenter, gameState, ids -> false).execute();
+
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode json = mapper.valueToTree(presenter.outputData);
+        RegularEndGameOutputData received =
+                mapper.treeToValue(json, RegularEndGameOutputData.class);
+
+        assertEquals(presenter.outputData, received);
+    }
+
     /**
      * Fake presenter used to capture the interactor's output.
      */
-    private static class TestPresenter implements RegularEndGameOutputBoundary {
+    private static class TestPresenter implements ServerOutputBoundary {
 
+        private MessageType type;
         private RegularEndGameOutputData outputData;
         private String errorMessage;
 
         @Override
-        public void prepareSuccessView(RegularEndGameOutputData outputData) {
-            this.outputData = outputData;
+        public void prepareSuccessView(MessageType type, NetworkMessage outputData) {
+            this.type = type;
+            this.outputData = (RegularEndGameOutputData) outputData;
         }
 
         @Override
         public void prepareFailView(String errorMessage) {
             this.errorMessage = errorMessage;
+        }
+
+        @Override
+        public int addPlayer(int playerId, Socket socket) {
+            return 0;
         }
     }
 }
