@@ -29,14 +29,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class PlayerConnectedInteractorTest {
 
     private GameState gameState;
-    private CardStuff cardStuff;
     private Player alice;
     private Player bob;
     private TestPresenter presenter;
 
     @BeforeEach
     void setUp() {
-        cardStuff = new CardStuff();
+        CardStuff cardStuff = new CardStuff();
         gameState = new GameState(cardStuff, GameState.GameMode.SET, new Player[] {alice, bob});
         presenter = new TestPresenter();
     }
@@ -46,11 +45,11 @@ public class PlayerConnectedInteractorTest {
         PlayerConnectedInteractor interactor =
                 new PlayerConnectedInteractor(presenter, gameState);
 
-        interactor.execute(new PlayerConnectedInputData("Bob"));
+        interactor.execute(new PlayerConnectedInputData("Bob", 1));
 
         assertNull(presenter.errorMessage);
         assertNotNull(presenter.outputData);
-        assertNotEquals(0, presenter.outputData.playerId());
+        assertEquals(1, presenter.outputData.playerId());
         assertEquals("Bob", gameState.getPlayer(presenter.outputData.playerId()).getUsername());
         assertEquals(MessageType.PLAYER_CONNECTED_RETURN, presenter.type);
     }
@@ -75,9 +74,5 @@ public class PlayerConnectedInteractorTest {
             this.errorMessage = errorMessage;
         }
 
-        @Override
-        public int addPlayer(int playerId, Socket socket) {
-            return 0;
-        }
     }
 }

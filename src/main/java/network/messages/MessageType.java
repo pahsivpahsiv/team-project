@@ -23,6 +23,9 @@ import use_case.pause_game.PauseGameOutputData;
  * Currently only contains information for server-bound requests.
  */
 public enum MessageType{
+
+    FAILED(ErrorMessage.class),
+
     SET_CHECK(SetCheckInputData.class),
     SET_CHECK_RETURN(SetCheckOutputData.class),
 

@@ -34,8 +34,6 @@ public class CommandFactory {
         NetworkMessage data = decoder.decode(request);
         Runnable runnable = executors.get(request.type()).apply(data);
         // default delay is currently 5000, can be changed as needed or taken as input
-        return new GameCommand(runnable, data, playerId, request.timestamp(), 200);
+        return new GameCommand(runnable, playerId, request.timestamp(), 200, request.type());
     }
-
-
 }

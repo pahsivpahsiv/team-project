@@ -250,9 +250,5 @@ class StartGameInteractorTest {
             this.errorMessage = errorMessage;
         }
 
-        @Override
-        public int addPlayer(int playerId, Socket socket) {
-            return 0;
-        }
     }
 }

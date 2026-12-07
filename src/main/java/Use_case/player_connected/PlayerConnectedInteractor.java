@@ -8,10 +8,8 @@ import network.server.outputs.ServerOutputBoundary;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Adds player to ServerPresenter (i.e. the server return path).
+ * Adds player to GameState.
  * Should always be the first message sent by a player.
- * TODO: Unit tests
- * Currently no longer used to connect to ServerPresenter.
  */
 public class PlayerConnectedInteractor implements PlayerConnectedInputBoundary {
     final ServerOutputBoundary presenter;
@@ -22,9 +20,8 @@ public class PlayerConnectedInteractor implements PlayerConnectedInputBoundary {
     }
     @Override
     public void execute(PlayerConnectedInputData inputData){
-        int playerId = ThreadLocalRandom.current().nextInt();
-        Player player = new Player(inputData.username(), playerId);
+        Player player = new Player(inputData.username(), inputData.playerId());
         game.addPlayer(player);
-        presenter.prepareSuccessView(MessageType.PLAYER_CONNECTED_RETURN, new PlayerConnectedOutputData(playerId));
+        presenter.prepareSuccessView(MessageType.PLAYER_CONNECTED_RETURN, new PlayerConnectedOutputData(inputData.playerId()));
     }
 }

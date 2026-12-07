@@ -23,8 +23,4 @@ public class MeowFactsTestPresenter implements ServerOutputBoundary {
         failed = true;
     }
 
-    @Override
-    public int addPlayer(int playerId, Socket socket) throws IOException {
-        return 0;
-    }
 }
