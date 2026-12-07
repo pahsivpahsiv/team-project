@@ -15,6 +15,7 @@ import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
 import javax.swing.*;
+import java.awt.Color;
 import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Map;
@@ -97,7 +98,15 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
 
 
     public LobbyBuilder addMeowFacts() {
-        meowFact = new JLabel(wrapped(viewModel.getState().getMeowFact()));
+        meowFact = new JLabel();
+        meowFact.setFont(meowFact.getFont().deriveFont(22f));
+        meowFact.setOpaque(true);
+        meowFact.setBackground(SetPalette.cardFace());
+        meowFact.setForeground(Color.BLACK); // the card face is light in both themes
+        meowFact.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(SetPalette.CARD_EDGE, 2),
+                BorderFactory.createEmptyBorder(16, 24, 16, 24)));
+        showMeowFact(viewModel.getState().getMeowFact());
         screenRegions.get(N.getCode()).add(meowFact);
         meowFactsController.execute();
 
@@ -125,11 +134,16 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
         SwingUtilities.invokeLater(() -> {
             LobbyState s = viewModel.getState();
             mode = s.getMode();
-            meowFact.setText(wrapped(s.getMeowFact()));
+            showMeowFact(s.getMeowFact());
             startGame.setEnabled(s.isHost());
             refreshPlayers();
             if (s.getErrorMessage() != null) JOptionPane.showMessageDialog(mainPanel, s.getErrorMessage());
         });
+    }
+
+    private void showMeowFact(String fact) {
+        meowFact.setText(wrapped(fact));
+        meowFact.setVisible(fact != null && !fact.isBlank()); // no empty box while the fact loads
     }
 
     private void refreshPlayers() {
