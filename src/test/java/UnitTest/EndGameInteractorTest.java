@@ -35,11 +35,6 @@ public class EndGameInteractorTest {
         public void prepareFailView(String message) {
             failMessage = message;
         }
-
-        // TODO: This is a temporary fix. This interface shouldn't force addPlayer.
-        @Override
-        public int addPlayer(int id, Socket socket) {return 0;}
-
     }
 
     private GameState gameState;
