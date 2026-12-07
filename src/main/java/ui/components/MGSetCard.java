@@ -65,7 +65,7 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
             }
         };
 
-        card.setBackground(SetPalette.cardFace());
+        card.setBackground(SetPalette.cardFace(false));
         card.setOpaque(false);
         card.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         setupListeners(parent, card, params);
