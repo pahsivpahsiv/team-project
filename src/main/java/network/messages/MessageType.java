@@ -1,6 +1,7 @@
 package network.messages;
 
 import network.server.Test.TestMessage;
+import use_case.end_game.EndGameInputData;
 import use_case.end_game.EndGameOutputData;
 import use_case.meow_facts.MeowFactsOutputData;
 import use_case.no_sets.NoSetsInputData;
@@ -14,6 +15,8 @@ import use_case.set_username.SetUsernameInputData;
 import use_case.set_username.SetUsernameOutputData;
 import use_case.start_game.StartGameInputData;
 import use_case.start_game.StartGameOutputData;
+import use_case.pause_game.PauseGameInputData;
+import use_case.pause_game.PauseGameOutputData;
 
 /**
  * Stores information on all types of NetworkRequests and the ClientMessages they contain.
@@ -29,6 +32,9 @@ public enum MessageType{
     START_GAME(StartGameInputData.class),
     START_GAME_RETURN(StartGameOutputData.class),
 
+    PAUSE_GAME(PauseGameInputData.class),
+    PAUSE_GAME_RETURN(PauseGameOutputData.class),
+
     MEOW_FACTS(null),
     MEOW_FACTS_RETURN(MeowFactsOutputData.class),
 
@@ -38,7 +44,7 @@ public enum MessageType{
     SET_USERNAME(SetUsernameInputData.class),
     SET_USERNAME_RETURN(SetUsernameOutputData.class),
 
-    EARLY_END_GAME(null),
+    EARLY_END_GAME(EndGameInputData.class),
     EARLY_END_GAME_RETURN(EndGameOutputData.class),
 
     END_GAME(null),

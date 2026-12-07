@@ -18,7 +18,7 @@ package shadow_realm.interface_adapters;
 //
 //    /**
 //     * Executes the No Sets Use Case.
-//     * @param input contains the current state of the field.
+//     * @param input contains the current state of the cardMap.
 //     */
 //    @Override
 //    public void execute(ClientMessage input) {

@@ -3,20 +3,25 @@ package view;
 import data_access.FilePlayerDataAccessObject;
 import interface_adapters.ViewManagerModel;
 import interface_adapters.board.BoardViewModel;
+import interface_adapters.end_game.EndGameController;
 import interface_adapters.end_game.EndGamePresenter;
 import interface_adapters.end_game.EndGameViewModel;
 import interface_adapters.lobby.LobbyViewModel;
 import interface_adapters.meow_facts.MeowFactsController;
 import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.no_sets.NoSetsClientPresenter;
+import interface_adapters.pause_game.PauseGameClientController;
 import interface_adapters.regular_end_game.RegularEndGamePresenter;
 import interface_adapters.regular_end_game.RegularEndGameViewModel;
 import interface_adapters.set_check.SetCheckClientController;
 import interface_adapters.set_check.SetCheckClientPresenter;
+import interface_adapters.set_username.SetUsernameClientController;
+import interface_adapters.set_username.SetUsernameController;
 import interface_adapters.set_username.SetUsernamePresenter;
 import interface_adapters.set_username.SetUsernameViewModel;
 import interface_adapters.start_game.StartGameClientController;
 import interface_adapters.start_game.StartGamePresenter;
+import interface_adapters.pause_game.PauseGameClientController;
 import network.client.ClientConnector;
 import network.client.outputs.ClientRequestComposer;
 import network.client.outputs.SwitchableNetwork;
@@ -87,7 +92,7 @@ public class AppBuilder {
 
     public AppBuilder addSettingsScene() {
         var presenter = new SetUsernamePresenter(setUsernameViewModel);
-        var controller = new SetUsernameClientController(
+        var controller = new SetUsernameController(
                 new SetUsernameInteractor(playerDataAccess, presenter));
         sceneLoader.register(SetUsernameViewModel.VIEW_NAME, new SettingsBuilder(
                 setUsernameViewModel, controller, () -> show(MenuBuilder.VIEW_NAME)));
@@ -111,14 +116,14 @@ public class AppBuilder {
         var setCheck = new SetCheckClientController(network);
         var noSets = new NoSetsClientController(network);
         var pause = new PauseGameClientController(network); // TODO: IMPLEMENTATION TASK - doesn't exist yet
-        var endGame = new EndGameClientController(network);
+        var endGame = new EndGameController(network);
 
         var setCheckPresenter = new SetCheckClientPresenter(boardViewModel);
         var noSetsPresenter = new NoSetsClientPresenter(boardViewModel);
         clientExecutors.put(SET_CHECK_RETURN,
                 d -> () -> setCheckPresenter.prepareSuccessView((SetCheckOutputData) d));
-        clientExecutors.put(SET_CHECK_FAIL,
-                d -> () -> setCheckPresenter.prepareFailView((SetCheckFailData) d));
+//        clientExecutors.put(SET_CHECK_FAIL,
+//                d -> () -> setCheckPresenter.prepareFailView((SetCheckFailData) d));
         clientExecutors.put(NO_SETS_RETURN,
                 d -> () -> noSetsPresenter.prepareSuccessView((SetsOutputData) d));
 

@@ -1,125 +1,124 @@
 package UnitTest;
 
 import entity.GameState;
+import interface_adapters.ViewManagerModel;
+import interface_adapters.board.BoardState;
+import interface_adapters.board.BoardViewModel;
 import interface_adapters.start_game.StartGamePresenter;
-import interface_adapters.start_game.StartGameState;
-import interface_adapters.start_game.StartGameViewModel;
 import use_case.start_game.StartGameOutputData;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class StartGamePresenterTest {
 
-    private StartGameViewModel viewModel;
+    private BoardViewModel viewModel;
+    private ViewManagerModel viewManagerModel;
     private StartGamePresenter presenter;
 
     @BeforeEach
     void setUp() {
-        viewModel = new StartGameViewModel();
-        presenter = new StartGamePresenter(viewModel);
+        viewModel = new BoardViewModel();
+        viewManagerModel = new ViewManagerModel();
+
+        presenter = new StartGamePresenter(
+                viewModel, viewManagerModel);
+    }
+
+    private StartGameOutputData createOutputData() {
+        LinkedHashMap<Integer, int[]> field =
+                new LinkedHashMap<>();
+
+        field.put(1, new int[]{1, 1, 1, 1});
+        field.put(2, new int[]{1, 1, 1, 2});
+        field.put(3, new int[]{1, 1, 1, 3});
+
+        ArrayList<Integer> order = new ArrayList<>();
+        order.add(1);
+        order.add(2);
+        order.add(3);
+
+        return new StartGameOutputData(
+                GameState.GameMode.ANTI_SET,
+                GameState.PlayerMode.SINGLE_PLAYER,
+                GameState.GameStatus.PLAYING,
+                0,
+                field,
+                order
+        );
     }
 
     @Test
     void testPrepareSuccessView() {
-        StartGameOutputData outputData = new StartGameOutputData(
-                GameState.GameMode.SET,
-                GameState.GameStatus.PLAYING,
-                0,
-                List.of(1, 2, 3)
-        );
+        presenter.prepareSuccessView(createOutputData());
 
-        presenter.prepareSuccessView(outputData);
+        BoardState state = viewModel.getState();
 
-        StartGameState state = viewModel.getState();
+        assertEquals(GameState.GameStatus.PLAYING,
+                state.getStatus());
 
-        assertEquals(GameState.GameMode.SET, state.getMode());
-        assertEquals(GameState.GameStatus.PLAYING, state.getStatus());
         assertEquals(0, state.getTime());
-        assertEquals(List.of(1, 2, 3), state.getField());
-        assertTrue(state.isGameStarted());
         assertNull(state.getErrorMessage());
+
+        assertEquals(BoardState.BoardEvent.GAME_STARTED,
+                state.getLastEvent());
+        assertEquals(4, state.getSetSize());
     }
 
     @Test
-    void testPrepareSuccessViewAntiSet() {
-        StartGameOutputData outputData = new StartGameOutputData(
-                GameState.GameMode.ANTI_SET,
-                GameState.GameStatus.PLAYING,
-                0,
-                List.of(4, 5, 6)
-        );
+    void testFieldUpdated() {
+        StartGameOutputData outputData = createOutputData();
 
         presenter.prepareSuccessView(outputData);
 
-        assertEquals(GameState.GameMode.ANTI_SET,
-                viewModel.getState().getMode());
-        assertTrue(viewModel.getState().isGameStarted());
+        var actualField = viewModel.getState().getCardMap();
+
+        assertEquals(outputData.cardMap().keySet(),
+                actualField.keySet());
+
+        outputData.cardMap().forEach((id, characteristics) ->
+                assertArrayEquals(characteristics,
+                        actualField.get(id)));
     }
 
     @Test
-    void testPrepareSuccessViewGhostSet() {
-        StartGameOutputData outputData = new StartGameOutputData(
-                GameState.GameMode.GHOST_SET,
-                GameState.GameStatus.PLAYING,
-                0,
-                List.of(7, 8, 9)
-        );
+    void testSwitchToGameView() {
+        presenter.prepareSuccessView(createOutputData());
 
-        presenter.prepareSuccessView(outputData);
-
-        assertEquals(GameState.GameMode.GHOST_SET,
-                viewModel.getState().getMode());
-        assertTrue(viewModel.getState().isGameStarted());
+        assertEquals(BoardViewModel.VIEW_NAME,
+                viewManagerModel.getCurrentViewName());
     }
 
     @Test
     void testPrepareFailView() {
         presenter.prepareFailView("Please select a game mode.");
 
-        StartGameState state = viewModel.getState();
-
-        assertFalse(state.isGameStarted());
         assertEquals("Please select a game mode.",
-                state.getErrorMessage());
+                viewModel.getState().getErrorMessage());
     }
 
     @Test
     void testSuccessClearsPreviousError() {
-        presenter.prepareFailView("Invalid player.");
+        presenter.prepareFailView("Please select a game mode.");
 
-        StartGameOutputData outputData = new StartGameOutputData(
-                GameState.GameMode.SET,
-                GameState.GameStatus.PLAYING,
-                0,
-                List.of(1, 2, 3)
-        );
-
-        presenter.prepareSuccessView(outputData);
+        presenter.prepareSuccessView(createOutputData());
 
         assertNull(viewModel.getState().getErrorMessage());
-        assertTrue(viewModel.getState().isGameStarted());
     }
 
     @Test
-    void testFailureAfterSuccess() {
-        StartGameOutputData outputData = new StartGameOutputData(
-                GameState.GameMode.SET,
-                GameState.GameStatus.PLAYING,
-                0,
-                List.of(1, 2, 3)
-        );
+    void testFailureDoesNotSwitchView() {
+        viewManagerModel.setState("lobby");
 
-        presenter.prepareSuccessView(outputData);
-        presenter.prepareFailView("Invalid player.");
+        presenter.prepareFailView("Please select a game mode.");
 
-        assertFalse(viewModel.getState().isGameStarted());
-        assertEquals("Invalid player.",
-                viewModel.getState().getErrorMessage());
+        assertEquals("lobby",
+                viewManagerModel.getCurrentViewName());
     }
 
     @Test
@@ -128,14 +127,7 @@ class StartGamePresenterTest {
 
         viewModel.addListener(() -> notificationCount[0]++);
 
-        StartGameOutputData outputData = new StartGameOutputData(
-                GameState.GameMode.SET,
-                GameState.GameStatus.PLAYING,
-                0,
-                List.of(1, 2, 3)
-        );
-
-        presenter.prepareSuccessView(outputData);
+        presenter.prepareSuccessView(createOutputData());
 
         assertEquals(1, notificationCount[0]);
     }
@@ -146,8 +138,32 @@ class StartGamePresenterTest {
 
         viewModel.addListener(() -> notificationCount[0]++);
 
-        presenter.prepareFailView("Invalid player.");
+        presenter.prepareFailView("Please select a game mode.");
 
         assertEquals(1, notificationCount[0]);
+    }
+
+    @Test
+    void testSuccessNotifiesViewManager() {
+        int[] notificationCount = {0};
+
+        viewManagerModel.addListener(
+                () -> notificationCount[0]++);
+
+        presenter.prepareSuccessView(createOutputData());
+
+        assertEquals(1, notificationCount[0]);
+    }
+
+    @Test
+    void testFailureDoesNotNotifyViewManager() {
+        int[] notificationCount = {0};
+
+        viewManagerModel.addListener(
+                () -> notificationCount[0]++);
+
+        presenter.prepareFailView("Please select a game mode.");
+
+        assertEquals(0, notificationCount[0]);
     }
 }

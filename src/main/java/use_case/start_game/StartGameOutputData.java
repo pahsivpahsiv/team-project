@@ -3,39 +3,35 @@ package use_case.start_game;
 import entity.GameState;
 import network.messages.NetworkMessage;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
-public class StartGameOutputData implements NetworkMessage {
+public record StartGameOutputData(
+        GameState.GameMode mode,
+        GameState.PlayerMode playerMode,
+        GameState.GameStatus status,
+        long time,
+        LinkedHashMap<Integer, int[]> cardMap,
+        ArrayList<Integer> field
+) implements NetworkMessage {
 
-    private final GameState.GameMode mode;
-    private final GameState.GameStatus status;
-    private final long time;
-    private final List<Integer> field;
-
-    public StartGameOutputData(GameState.GameMode mode,
-                               GameState.GameStatus status,
-                               long time,
-                               List<Integer> field) {
-        this.mode = mode;
-        this.status = status;
-        this.time = time;
-        this.field = new ArrayList<>(field);
+    public StartGameOutputData {
+        cardMap = copyField(cardMap);
     }
 
-    public GameState.GameMode getMode() {
-        return mode;
+    @Override
+    public LinkedHashMap<Integer, int[]> cardMap() {
+        return copyField(cardMap);
     }
 
-    public GameState.GameStatus getStatus() {
-        return status;
-    }
+    private static LinkedHashMap<Integer, int[]> copyField(
+            LinkedHashMap<Integer, int[]> source) {
 
-    public long getTime() {
-        return time;
-    }
+        LinkedHashMap<Integer, int[]> copy = new LinkedHashMap<>();
 
-    public List<Integer> getField() {
-        return new ArrayList<>(field);
+        source.forEach((id, characteristics) ->
+                copy.put(id, characteristics.clone()));
+
+        return copy;
     }
 }
