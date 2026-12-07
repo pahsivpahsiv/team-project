@@ -62,7 +62,7 @@ public class ServerBroadcasterManager {
     }
     private NetworkRequest compose(MessageType type, NetworkMessage message){
         JsonNode data = mapper.valueToTree(message);
-        long time = System.nanoTime();
+        long time = System.currentTimeMillis(); // changed to millis from nanos for parity
         return new NetworkRequest(time,type,data);
     }
     private void broadcast(NetworkRequest request){

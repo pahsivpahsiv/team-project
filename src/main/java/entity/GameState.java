@@ -4,6 +4,7 @@ package entity;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 public class GameState {
 
@@ -24,12 +25,17 @@ public class GameState {
         MULTI
     }
 
+    // milliseconds
     private long time;
     private CardStuff cardStuff;
     private GameStatus status;
     private GameMode mode;
     private HashMap<Integer, Player> players;
     private PlayerMode playerMode;
+
+    private long clockStartNanos = -1;
+    private long pauseStartedNanos = -1;
+    private long pausedNanos = 0;
 
     public GameState(CardStuff cardStuff, GameMode mode, Player[] players) {
         this.time = 0;
@@ -66,6 +72,54 @@ public class GameState {
                     "Time cannot be negative");
         }
         this.time = time;
+    }
+
+    /**
+     * Starts timing the game from zero
+     *
+     * @param nowNanos the current System.nanoTime()
+     */
+    public void startClock(long nowNanos) {
+        clockStartNanos = nowNanos;
+        pauseStartedNanos = -1;
+        pausedNanos = 0;
+    }
+
+    /**
+     * Stops counting time while the game is paused
+     *
+     * @param nowNanos the current System.nanoTime()
+     */
+    public void pauseClock(long nowNanos) {
+        if (clockStartNanos >= 0 && pauseStartedNanos < 0) {
+            pauseStartedNanos = nowNanos;
+        }
+    }
+
+    /**
+     * Starts counting time again after a pause (does nothing if you're not paused)
+     *
+     * @param nowNanos the current System.nanoTime()
+     */
+    public void resumeClock(long nowNanos) {
+        if (pauseStartedNanos >= 0) {
+            pausedNanos += nowNanos - pauseStartedNanos;
+            pauseStartedNanos = -1;
+        }
+    }
+
+    /**
+     * Stops the clock and stores the time played in millisecond (not counting pauses)
+     *
+     * @param nowNanos the current System.nanoTime()
+     */
+    public void stopClock(long nowNanos) {
+        if (clockStartNanos < 0) {
+            return;
+        }
+        resumeClock(nowNanos);
+        time = TimeUnit.NANOSECONDS.toMillis(Math.max(0, nowNanos - clockStartNanos - pausedNanos));
+        clockStartNanos = -1;
     }
 
     public CardStuff getCardStuff() {

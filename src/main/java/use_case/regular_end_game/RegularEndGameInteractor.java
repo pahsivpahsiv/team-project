@@ -50,6 +50,7 @@ public class RegularEndGameInteractor implements RegularEndGameInputBoundary {
         }
 
         gameState.setStatus(GameState.GameStatus.ENDED);
+        gameState.stopClock(System.nanoTime());
 
         ArrayList<Player> players = gameState.getPlayers();
         ArrayList<PlayerResult> results = new ArrayList<>();

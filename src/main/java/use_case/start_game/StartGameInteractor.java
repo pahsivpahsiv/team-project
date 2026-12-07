@@ -35,6 +35,7 @@ public class StartGameInteractor
         }
 
         gameState.setMode(inputData.mode());
+        gameState.startClock(System.nanoTime());
 
         LinkedHashMap<Integer, int[]> cardMap =
                 new LinkedHashMap<>();

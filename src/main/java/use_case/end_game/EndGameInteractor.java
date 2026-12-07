@@ -36,6 +36,7 @@ public class EndGameInteractor implements EndGameInputBoundary {
         }
 
         gameState.setStatus(GameState.GameStatus.ENDED);
+        gameState.stopClock(System.nanoTime());
 
         EndGameOutputData outputData = new EndGameOutputData(
                 player.getId(),
