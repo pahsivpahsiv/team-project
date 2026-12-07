@@ -6,16 +6,27 @@ import com.formdev.flatlaf.themes.FlatMacLightLaf;
 import com.jthemedetecor.OsThemeDetector;
 import ui.themes.SetDarkLaf;
 import ui.themes.SetLightLaf;
+import use_case.update_settings.Theme;
+
+import javax.swing.*;
 
 /**
  * Sets up FlatLaf
  */
 // TODO: Do more with this
 public class FlatLafSetup {
-    public static void init(){
-        final OsThemeDetector detector = OsThemeDetector.getDetector();
-        changeTheme(detector.isDark());
-        detector.registerListener(FlatLafSetup::changeTheme);
+    private static final OsThemeDetector detector = OsThemeDetector.getDetector();
+    private static Theme selected;
+
+    static {
+        detector.registerListener(isDark -> SwingUtilities.invokeLater(() -> {
+            if (selected == Theme.SYSTEM) changeTheme(isDark);
+        }));
+    }
+
+    public static void apply(Theme theme) {
+        selected = theme;
+        changeTheme(theme == Theme.DARK || (theme == Theme.SYSTEM && detector.isDark()));
     }
 
     private static void changeTheme(Boolean isDark) {
@@ -26,11 +37,10 @@ public class FlatLafSetup {
         javax.swing.UIManager.put("Component.focusWidth", 2);
 
         if (isDark) {
-            // The OS switched to a dark theme
-            SetLightLaf.setup();
+            SetDarkLaf.setup();
         } else {
-            // The OS switched to a light theme
             SetLightLaf.setup();
         }
+        FlatLaf.updateUI();
     }
 }

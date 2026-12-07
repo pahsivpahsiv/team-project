@@ -1,5 +1,6 @@
 package view;
 
+import app.FlatLafSetup;
 import data_access.FilePlayerDataAccessObject;
 import interface_adapters.ViewManagerModel;
 import interface_adapters.board.BoardViewModel;
@@ -15,10 +16,12 @@ import interface_adapters.regular_end_game.RegularEndGamePresenter;
 import interface_adapters.regular_end_game.RegularEndGameViewModel;
 import interface_adapters.set_check.SetCheckClientController;
 import interface_adapters.set_check.SetCheckClientPresenter;
-import interface_adapters.set_username.SetUsernameClientController;
 import interface_adapters.set_username.SetUsernameController;
 import interface_adapters.set_username.SetUsernamePresenter;
 import interface_adapters.set_username.SetUsernameViewModel;
+import interface_adapters.settings.SettingsController;
+import interface_adapters.settings.SettingsPresenter;
+import interface_adapters.settings.SettingsViewModel;
 import interface_adapters.start_game.StartGameClientController;
 import interface_adapters.start_game.StartGamePresenter;
 import interface_adapters.pause_game.PauseGameClientController;
@@ -35,6 +38,10 @@ import use_case.regular_end_game.RegularEndGameOutputData;
 import use_case.set_check.SetCheckOutputData;
 import use_case.set_username.SetUsernameInteractor;
 import use_case.start_game.StartGameOutputData;
+import use_case.update_settings.SettingsDataAccessInterface;
+import use_case.update_settings.Theme;
+import use_case.update_settings.UpdateSettingsInteractor;
+import use_case.update_settings.UpdateSettingsOutputData;
 
 import javax.swing.*;
 import java.awt.*;
@@ -56,6 +63,7 @@ public class AppBuilder {
     private final SceneLoader sceneLoader = new SceneLoader(application, viewManagerModel);
 
     private final FilePlayerDataAccessObject playerDataAccess;
+    private final SettingsDataAccessInterface settingsDataAccess;
 
     // Necessary for client controllers
     private final SwitchableNetwork network = new SwitchableNetwork();
@@ -64,15 +72,17 @@ public class AppBuilder {
     private final BoardViewModel boardViewModel = new BoardViewModel();
     private final LobbyViewModel lobbyViewModel = new LobbyViewModel();
     private final SetUsernameViewModel setUsernameViewModel = new SetUsernameViewModel();
+    private final SettingsViewModel settingsViewModel = new SettingsViewModel();
     private final EndGameViewModel endGameViewModel = new EndGameViewModel();
     private final RegularEndGameViewModel regularEndGameViewModel = new RegularEndGameViewModel();
 
     // Server replies are routed by message type to a client presenter (ClientMainTemp does one of these)
     private final Map<MessageType, Function<NetworkMessage, Runnable>> clientExecutors = new HashMap<>();
 
-    public AppBuilder(Path appDataDir) {
+    public AppBuilder(Path appDataDir, SettingsDataAccessInterface settingsDataAccess) {
         this.playerDataAccess = new FilePlayerDataAccessObject(
                 appDataDir.resolve("players.txt").toString());
+        this.settingsDataAccess = settingsDataAccess;
     }
 
     public AppBuilder setupApplication() {
@@ -94,8 +104,17 @@ public class AppBuilder {
         var presenter = new SetUsernamePresenter(setUsernameViewModel);
         var controller = new SetUsernameController(
                 new SetUsernameInteractor(playerDataAccess, presenter));
+
+        var settingsPresenter = new SettingsPresenter(settingsViewModel);
+        var settingsController = new SettingsController(
+                new UpdateSettingsInteractor(settingsDataAccess, settingsPresenter));
+        settingsPresenter.prepareSuccessView(new UpdateSettingsOutputData(settingsDataAccess.load()));
+
         sceneLoader.register(SetUsernameViewModel.VIEW_NAME, new SettingsBuilder(
-                setUsernameViewModel, controller, () -> show(MenuBuilder.VIEW_NAME)));
+                setUsernameViewModel, controller,
+                settingsViewModel, settingsController,
+                theme -> FlatLafSetup.apply(Theme.valueOf(theme)),
+                () -> show(MenuBuilder.VIEW_NAME)));
         return this;
     }
 
