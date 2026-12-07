@@ -1,5 +1,6 @@
 package interface_adapters.set_check;
 
+import interface_adapters.ViewManagerModel;
 import interface_adapters.board.BoardState;
 import interface_adapters.board.BoardViewModel;
 import use_case.set_check.SetCheckOutputBoundary;
@@ -19,12 +20,15 @@ public class SetCheckClientPresenter implements SetCheckOutputBoundary {
         state.setNewCards(input.added());
         state.setPlayerId(input.id());
         state.setScore(input.id(), input.score());
+        state.setErrorMessage(null);
+        state.setLastEvent(BoardState.BoardEvent.SET_ACCEPTED);
         viewModel.notifyStateChanged();
     }
 
     @Override
     public void prepareFailView(String input) {
         viewModel.getState().setErrorMessage(input);
+        viewModel.getState().setLastEvent(BoardState.BoardEvent.SET_REJECTED);
         viewModel.notifyStateChanged();
     }
 }
