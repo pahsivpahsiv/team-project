@@ -10,6 +10,7 @@ import use_case.start_game.StartGameOutputData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -37,12 +38,18 @@ class StartGamePresenterTest {
         field.put(2, new int[]{1, 1, 1, 2});
         field.put(3, new int[]{1, 1, 1, 3});
 
+        ArrayList<Integer> order = new ArrayList<>();
+        order.add(1);
+        order.add(2);
+        order.add(3);
+
         return new StartGameOutputData(
                 GameState.GameMode.SET,
                 GameState.PlayerMode.SINGLE_PLAYER,
                 GameState.GameStatus.PLAYING,
                 0,
-                field
+                field,
+                order
         );
     }
 
@@ -68,12 +75,12 @@ class StartGamePresenterTest {
 
         presenter.prepareSuccessView(outputData);
 
-        var actualField = viewModel.getState().getFieldMap();
+        var actualField = viewModel.getState().getCardMap();
 
-        assertEquals(outputData.field().keySet(),
+        assertEquals(outputData.cardMap().keySet(),
                 actualField.keySet());
 
-        outputData.field().forEach((id, characteristics) ->
+        outputData.cardMap().forEach((id, characteristics) ->
                 assertArrayEquals(characteristics,
                         actualField.get(id)));
     }

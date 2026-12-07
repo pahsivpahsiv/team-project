@@ -5,7 +5,11 @@ import entity.GameState;
 import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.stream.IntStream;
 
 public class StartGameInteractor
         implements StartGameInputBoundary {
@@ -32,13 +36,13 @@ public class StartGameInteractor
 
         gameState.setMode(inputData.mode());
 
-        LinkedHashMap<Integer, int[]> field =
+        LinkedHashMap<Integer, int[]> cardMap =
                 new LinkedHashMap<>();
-
-        for (Card card : gameState.getCardStuff().getCards(
-                gameState.getCardStuff().getField())) {
-
-            field.put(card.getId(),
+        ArrayList<Integer> cards = new ArrayList<>();
+        Integer[] order = Arrays.stream(IntStream.range(1, 81 + 1).toArray()).boxed().toArray(Integer[]::new);
+        Collections.addAll(cards, order);
+        for (Card card : gameState.getCardStuff().getCards(cards)) {
+            cardMap.put(card.getId(),
                     card.getCharacteristics().clone());
         }
 
@@ -48,7 +52,8 @@ public class StartGameInteractor
                         gameState.getPlayerMode(),
                         gameState.getStatus(),
                         gameState.getTime(),
-                        field
+                        cardMap,
+                        gameState.getCardStuff().getField()
                 );
 
         startGamePresenter.prepareSuccessView(
