@@ -22,7 +22,7 @@ public class FileSettingsDataAccessObject implements SettingsDataAccessInterface
     private static final String DEFAULT_MODE = "defaultMode";
 
     private static final SettingsData DEFAULTS =
-            new SettingsData(Theme.LIGHT, false, false, GameState.GameMode.SET);
+            new SettingsData(Theme.SYSTEM, false, false, GameState.GameMode.SET);
 
     private final File settingsFile;
     private SettingsData settings;
