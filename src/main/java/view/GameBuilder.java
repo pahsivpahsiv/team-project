@@ -7,7 +7,10 @@ import interface_adapters.end_game.EndGameController;
 import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.set_check.SetCheckClientController;
 import interface_adapters.pause_game.PauseGameClientController;
+import interface_adapters.settings.SettingsViewModel;
 import ui.MGHelpers;
+import ui.SetPalette;
+import ui.StripeBG;
 import ui.animation.TheForce;
 import ui.components.MGButtonPopup;
 import ui.components.MGSetCard;
@@ -29,17 +32,20 @@ import java.util.List;
 public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
 
     private final BoardViewModel viewModel;
+    private final SettingsViewModel settingsViewModel;
     private final SetCheckClientController setCheckController;
     private final NoSetsClientController noSetsController;
     private final PauseGameClientController pauseController;
     private final EndGameController endGameController;
 
     public GameBuilder(BoardViewModel viewModel,
+                       SettingsViewModel settingsViewModel,
                        SetCheckClientController setCheckController,
                        NoSetsClientController noSetsController,
                        PauseGameClientController pauseController,
                        EndGameController endGameController) {
         this.viewModel = viewModel;
+        this.settingsViewModel = settingsViewModel;
         this.setCheckController = setCheckController;
         this.noSetsController = noSetsController;
         this.pauseController = pauseController;
@@ -74,8 +80,9 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
     public GameBuilder addScreenRegions(){
         var partition = new UIPartition(mainPanel, UIPartitionConstants.get3x3(), UIPartition.ImageType.Default);
         screenRegions = partition.map;
-        partition.setColumnWeights(new double[]{1, 3, 1});
-        partition.setRowWeights(new double[]{1, 3, 1});
+        partition.setColumnWeights(new double[]{1, 5, 1});
+        partition.setRowWeights(new double[]{1, 5, 1});
+        screenRegions.values().forEach(region -> region.setOpaque(false));
 
         // Debug to display screen regions
 //        for (int i : screenRegions.keySet()){
@@ -118,6 +125,7 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
         cardIdOf.put(target, id);
         new MGSetCard().graft(target, MGHelpers.construct(new MGSetCard.Params(), p -> {
             p.setParameters = attributes;
+            p.colorblind = settingsViewModel.getState().isColorblind();
             p.onClick = x -> selectCard(target);
             p.onMouseEnter = x -> { if (!isLocked(target)) TheForce.moveToScale(target, 1.2f, 0.25f); };
             p.onMouseExit = x -> { if (!isLocked(target)) TheForce.moveToScale(target, 1f, 0.25f); };
@@ -135,7 +143,7 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
         }
         else {
             selectedCards.put(target, cardIdOf.get(target));
-            target.setBorder(new BevelBorder(BevelBorder.LOWERED, Color.YELLOW, Color.YELLOW));
+            target.setBorder(BorderFactory.createLineBorder(SetPalette.SELECTION, 4, true));
 
             // depends on the type of Set we're playing
             if(selectedCards.size() == viewModel.getState().getSetSize()) resolveSet(target);
@@ -156,12 +164,15 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
         int w = layer.getWidth();
         int h = layer.getHeight();
 
+        int cardWidth = Math.max(1, target.getWidth());
+        float scale = Math.min(1.6f, (w / (float) (n + 1)) * 0.9f / cardWidth);
+
         int[] remaining = { n };
         int i = 0;
         for (JPanel panel : selectedCards.keySet()) {
             int centerX = w * (i + 1) / (n + 1);
             int centerY = h / 2;
-            TheForce.moveCenterToAndScale(panel, new Point(centerX, centerY), 1.6f, () -> {
+            TheForce.moveCenterToAndScale(panel, new Point(centerX, centerY), scale, () -> {
                 if (remaining[0]-- == 1) { flyInDone = true; playOutcomeIfReady(); }
             }, 0.5f);
             i++;
@@ -306,7 +317,8 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
 
     public GameBuilder addTimer() {
         timerLabel = new JLabel("0:00");
-        timerLabel.setFont(timerLabel.getFont().deriveFont(Font.BOLD, 18f));
+        timerLabel.setFont(timerLabel.getFont().deriveFont(Font.BOLD, 32f));
+        timerLabel.setForeground(SetPalette.BG_TEXT);
         screenRegions.get(N.getCode()).add(timerLabel);
 
         startNanos = System.nanoTime();
@@ -427,7 +439,7 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
 
     @Override
     public JPanel builderSequence() {
-        mainPanel = new JPanel();
+        mainPanel = new StripeBG(SetPalette.BG.GREEN, !TheForce.reduceMotion);
         return this
                 .addScreenRegions()
                 .addCardArea()

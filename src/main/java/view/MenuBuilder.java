@@ -2,6 +2,9 @@ package view;
 
 import org.jetbrains.annotations.NotNull;
 import ui.MGHelpers;
+import ui.SetPalette;
+import ui.StripeBG;
+import ui.animation.TheForce;
 import ui.components.MGButtonGroup;
 import ui.components.MGPopupDialog;
 import ui.layout.PopupLayer;
@@ -44,11 +47,13 @@ public class MenuBuilder implements ISceneBuilder {
     private Map<Integer, JPanel> screenRegions;
 
     public MenuBuilder addScreenRegions(){
-        var partition = new UIPartition(mainPanel, new int[][]{ // TODO: replace magic numbers
+        var partition = new UIPartition(mainPanel, new int[][]{
                 {NW.getCode(), N.getCode(), N.getCode(), NE.getCode()},
                 {W.getCode(), E.getCode(), E.getCode(), E.getCode()},
                 {S.getCode(), S.getCode(), S.getCode(), S.getCode()},
         }, UIPartition.ImageType.Default);
+        partition.setColumnWeights(new double[]{1, 1, 1, 1});
+        partition.setRowWeights(new double[]{1, 1, 1, 1});
         screenRegions = partition.map;
 
         // Debug for loop that allows us to display borders
@@ -61,6 +66,8 @@ public class MenuBuilder implements ISceneBuilder {
 
     public MenuBuilder addTitle(){
         var title = new JLabel("SET");
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 64f));
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
         screenRegions.get(N.getCode()).add(title);
 
         return this;
@@ -107,12 +114,12 @@ public class MenuBuilder implements ISceneBuilder {
 
     @Override
     public JPanel build() {
-        return mainPanel;
+        return StripeBG.seeThrough(mainPanel);
     }
 
     @Override
     public JPanel builderSequence() {
-        mainPanel = new JPanel();
+        mainPanel = new StripeBG(SetPalette.BG.BLUE, !TheForce.reduceMotion);
         return this
                 .addScreenRegions()
                 .addTitle()

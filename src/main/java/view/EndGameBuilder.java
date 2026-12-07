@@ -8,6 +8,9 @@ import interface_adapters.regular_end_game.RegularEndGameState;
 import interface_adapters.regular_end_game.RegularEndGameViewModel;
 import interface_adapters.regular_end_game.RegularEndGameViewModelListener;
 import ui.MGHelpers;
+import ui.SetPalette;
+import ui.StripeBG;
+import ui.animation.TheForce;
 import ui.components.MGButtonPopup;
 import ui.layout.PopupLayer;
 import ui.layout.UIPartition;
@@ -77,6 +80,8 @@ public class EndGameBuilder implements ISceneBuilder {
                 {W.getCode(), CENTER.getCode(), E.getCode()},
                 {SW.getCode(), SW.getCode(), SE.getCode()}, // double SW
         }, UIPartition.ImageType.Default);
+        partition.setColumnWeights(new double[]{1, 1, 1});
+        partition.setRowWeights(new double[]{1, 3, 1});
         screenRegions = partition.map;
         return this;
     }
@@ -86,7 +91,7 @@ public class EndGameBuilder implements ISceneBuilder {
         north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
 
         title = new JLabel("Game Over");
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 28f));
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 44f));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         subtitle = new JLabel(" ");
@@ -105,10 +110,15 @@ public class EndGameBuilder implements ISceneBuilder {
         JTable table = new JTable(scoreboardModel);
         table.setFillsViewportHeight(true);
         table.getTableHeader().setReorderingAllowed(false);
-        table.setPreferredScrollableViewportSize(new Dimension(250, 130));
-        table.getColumnModel().getColumn(0).setMaxWidth(30); // rank column, could do with not being hardcoded
+        table.setPreferredScrollableViewportSize(new Dimension(260, 130));
+        table.getColumnModel().getColumn(0).setMaxWidth(48); // rank column, could do with not being hardcoded
 
-        screenRegions.get(CENTER.getCode()).add(new JScrollPane(table));
+        GridBagConstraints fill = new GridBagConstraints();
+        fill.fill = GridBagConstraints.BOTH;
+        fill.weightx = 1;
+        fill.weighty = 1;
+        fill.insets = new Insets(16, 0, 16, 0);
+        screenRegions.get(CENTER.getCode()).add(new JScrollPane(table), fill);
         return this;
     }
 
@@ -140,12 +150,12 @@ public class EndGameBuilder implements ISceneBuilder {
 
     @Override
     public JPanel build() {
-        return mainPanel;
+        return StripeBG.seeThrough(mainPanel);
     }
 
     @Override
     public JPanel builderSequence() {
-        mainPanel = new JPanel();
+        mainPanel = new StripeBG(SetPalette.BG.YELLOW, !TheForce.reduceMotion);
         return this
                 .addScreenRegions()
                 .addTitle()

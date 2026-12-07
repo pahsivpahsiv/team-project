@@ -8,6 +8,9 @@ import interface_adapters.lobby.LobbyViewModel;
 import interface_adapters.lobby.LobbyViewModelListener;
 import interface_adapters.meow_facts.MeowFactsController;
 import interface_adapters.start_game.StartGameClientController;
+import ui.SetPalette;
+import ui.StripeBG;
+import ui.animation.TheForce;
 import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
@@ -103,12 +106,12 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
 
     @Override
     public JPanel build() {
-        return mainPanel;
+        return StripeBG.seeThrough(mainPanel);
     }
 
     @Override
     public JPanel builderSequence() {
-        mainPanel = new JPanel();
+        mainPanel = new StripeBG(SetPalette.BG.BLUE, !TheForce.reduceMotion);
         return this
                 .addScreenRegions()
                 .addPlayerArea()
@@ -143,6 +146,6 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
     // Apparently this is how you wrap a JLabel??
     private static String wrapped(String text) {
         String safe = text == null ? "" : text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-        return "<html><div style='width: 500px; text-align: center'>" + safe + "</div></html>";
+        return "<html><div style='width: 640px; text-align: center'>" + safe + "</div></html>";
     }
 }

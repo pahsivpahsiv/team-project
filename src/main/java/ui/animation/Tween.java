@@ -38,7 +38,8 @@ public class Tween {
         this.callback = callback;
         this.ease = ease;
         this.startTime = System.nanoTime();
-        this.length = Math.max(0L, (long) (duration * 1_000_000_000.0)); // seconds -> nanoseconds
+        this.length = TheForce.reduceMotion ? 0L // jumps to end if reduced motion
+                : Math.max(0L, (long) (duration * 1_000_000_000.0)); // seconds -> nanoseconds
 
         timer = new Timer(FALLBACK_FRAME_DELAY_MS, e -> tick());
         timer.setRepeats(false); // tick() arms the next frame; there is no loop to stop

@@ -6,12 +6,16 @@ import interface_adapters.settings.SettingsState;
 import interface_adapters.settings.SettingsViewModel;
 import interface_adapters.settings.SettingsViewModelListener;
 import ui.MGHelpers;
+import ui.SetPalette;
+import ui.StripeBG;
+import ui.animation.TheForce;
 import ui.components.MGButtonPopup;
 import ui.layout.PopupLayer;
 import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
 import javax.swing.*;
+import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -69,6 +73,8 @@ public class SettingsBuilder implements ISceneBuilder, SetUsernameViewModelListe
 
     public SettingsBuilder addScreenRegions(){
         var partition = new UIPartition(mainPanel, UIPartitionConstants.get3x3(), UIPartition.ImageType.Default);
+        partition.setColumnWeights(new double[]{1, 3, 1});
+        partition.setRowWeights(new double[]{1, 3, 1});
         screenRegions = partition.map;
 
         // Debug to display screen regions
@@ -84,8 +90,15 @@ public class SettingsBuilder implements ISceneBuilder, SetUsernameViewModelListe
     public SettingsBuilder addSettingsArea(){
         settingsPanel = new JPanel();
         settingsPanel.setLayout(new BoxLayout(settingsPanel, BoxLayout.Y_AXIS));
-        settingsScrollPane = new JScrollPane(settingsPanel);
-        screenRegions.get(CENTER.getCode()).add(settingsScrollPane);
+        JPanel pinnedToTop = new JPanel(new BorderLayout());
+        pinnedToTop.add(settingsPanel, BorderLayout.NORTH);
+        settingsScrollPane = new JScrollPane(pinnedToTop);
+        settingsScrollPane.setPreferredSize(new Dimension(400, 300));
+        GridBagConstraints fill = new GridBagConstraints();
+        fill.fill = GridBagConstraints.BOTH;
+        fill.weightx = 1;
+        fill.weighty = 1;
+        screenRegions.get(CENTER.getCode()).add(settingsScrollPane, fill);
 
         return this;
     }
@@ -147,12 +160,12 @@ public class SettingsBuilder implements ISceneBuilder, SetUsernameViewModelListe
 
     @Override
     public JPanel build() {
-        return mainPanel;
+        return StripeBG.seeThrough(mainPanel);
     }
 
     @Override
     public JPanel builderSequence() {
-        mainPanel = new JPanel();
+        mainPanel = new StripeBG(SetPalette.BG.BLUE, !TheForce.reduceMotion);
         return this
                 .addScreenRegions()
                 .addSettingsArea()

@@ -3,11 +3,13 @@ package ui.components;
 import app.ImageService;
 import ui.IMenuGrafter;
 import ui.SVGPanel;
+import ui.SetPalette;
 import ui.Tilt3D;
 import ui.animation.TheForce;
 import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
+import static javax.swing.text.StyleConstants.getBackground;
 import static ui.layout.UIPartitionConstants.*;
 
 import javax.swing.*;
@@ -31,6 +33,7 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
         public Consumer<Point> onMouseEnter;
         public Consumer<Point> onMouseExit;
         public Consumer<Point> onClick;
+        public boolean colorblind;
     }
 
     @Override
@@ -47,8 +50,24 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
         constraints.gridx = 1;
         constraints.gridy = 1;
 
-        JPanel card = new JPanel();
-        card.setBorder(new BevelBorder(BevelBorder.LOWERED, Color.GRAY, Color.WHITE));
+        JPanel card = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int arc = Math.max(8, Math.min(getWidth(), getHeight()) / 6);
+                g2.setColor(getBackground());
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+                g2.setColor(SetPalette.CARD_EDGE);
+                g2.setStroke(new BasicStroke(2f));
+                g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, arc, arc);
+                g2.dispose();
+            }
+        };
+
+        card.setBackground(SetPalette.cardFace());
+        card.setOpaque(false);
+        card.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         setupListeners(parent, card, params);
 
         UIPartition cardPartition = new UIPartition(card, get3x3(), UIPartition.ImageType.SVG);
@@ -122,6 +141,7 @@ public class MGSetCard implements IMenuGrafter<MGSetCard.Params> {
      * The whole cell floats and tilts (not just the card inside it), so the mouse position has to be relative to it
      */
     private void updateTilt(JComponent target, JPanel card, Point point) {
+        if (TheForce.reduceMotion) return;
         Point cellPoint = SwingUtilities.convertPoint(card, point, target);
         TheForce.tiltTo(target, cellPoint, Tilt3D.DEFAULT_MAX_TILT);
     }

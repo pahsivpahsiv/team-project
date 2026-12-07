@@ -33,6 +33,7 @@ public class Main {
 
         // --------------------------= Swing // UI Setup =---------------------------
 
+        System.setProperty("flatlaf.uiScale", "1.3");
         FileSettingsDataAccessObject settingsDataAccess = new FileSettingsDataAccessObject(
                 appDataDir.resolve("settings.properties").toString());
         FlatLafSetup.apply(settingsDataAccess.load().theme());

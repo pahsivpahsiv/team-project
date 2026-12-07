@@ -43,6 +43,7 @@ import network.server.ServerConnector;
 import network.shared.CommandFactory;
 import network.shared.GameQueue;
 
+import ui.animation.TheForce;
 import use_case.end_game.EndGameOutputData;
 import use_case.meow_facts.MeowFactsOutputData;
 import use_case.no_sets.SetsOutputData;
@@ -106,7 +107,8 @@ public class AppBuilder {
 
     public AppBuilder setupApplication() {
         application.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        application.setPreferredSize(new Dimension(800, 600)); // TODO: make actual size, add fullscreen
+        application.setPreferredSize(new Dimension(1280, 800));
+        application.setMinimumSize(new Dimension(960, 640));
         return this;
     }
 
@@ -128,6 +130,8 @@ public class AppBuilder {
         var settingsController = new SettingsController(
                 new UpdateSettingsInteractor(settingsDataAccess, settingsPresenter));
         settingsPresenter.prepareSuccessView(new UpdateSettingsOutputData(settingsDataAccess.load()));
+        settingsViewModel.addListener(this::applyMotionSetting);
+        applyMotionSetting();
 
         sceneLoader.register(SetUsernameViewModel.VIEW_NAME, new SettingsBuilder(
                 setUsernameViewModel, controller,
@@ -189,7 +193,7 @@ public class AppBuilder {
         });
 
         sceneLoader.register(BoardViewModel.VIEW_NAME,
-                new GameBuilder(boardViewModel, setCheck, noSets, pause, endGame));
+                new GameBuilder(boardViewModel, settingsViewModel, setCheck, noSets, pause, endGame));
         return this;
     }
 
@@ -282,6 +286,10 @@ public class AppBuilder {
         JOptionPane.showMessageDialog(application,
                 "Lost the connection to the host, so the game has come to an unceremonious end.",
                 "Disconnected", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void applyMotionSetting() {
+        TheForce.reduceMotion = settingsViewModel.getState().isReduceMotion();
     }
 
     private String username() {
