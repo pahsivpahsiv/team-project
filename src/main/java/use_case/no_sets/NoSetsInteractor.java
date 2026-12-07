@@ -45,7 +45,7 @@ public class NoSetsInteractor implements NoSetsInputBoundary {
                     boolean result = setChecker.checkSet(ids);
 
                     if (result) {
-                        noSetsPresenter.prepareFailView("There is a set on the field.");
+                        noSetsPresenter.prepareFailView("There is a set on the cardMap.");
                         flag = false;
                         break outerloop;
                     }
