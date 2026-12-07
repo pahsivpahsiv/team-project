@@ -6,7 +6,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.concurrent.Delayed;
 import java.util.concurrent.TimeUnit;
 
-public record GameCommand(Runnable runnable, NetworkMessage inputData, int playerId, long timeStamp) implements Delayed {
+public record GameCommand(Runnable runnable, NetworkMessage inputData,
+                          int playerId, long timeStamp, long delay) implements Delayed {
     public void run() {
         runnable.run();
     }
@@ -16,22 +17,25 @@ public record GameCommand(Runnable runnable, NetworkMessage inputData, int playe
     }
 
     /**
-     * From Delay interface. TODO: Implement.
+     * From Delay interface.
      * @param unit the time unit
-     * @return
+     * @return the remaining delay
      */
     @Override
     public long getDelay(@NotNull TimeUnit unit) {
-        return 0;
+        // returns the difference between the execution time (stamp + delay) and current time
+        long diff = (timeStamp + delay) - System.currentTimeMillis();
+        return unit.convert(diff, TimeUnit.MILLISECONDS);
     }
 
     /**
-     * From Delay interface. TODO: Implement.
+     * From Delay interface.
      * @param o the object to be compared.
-     * @return
+     * @return the delay difference (int)
      */
     @Override
     public int compareTo(@NotNull Delayed o) {
-        return 0;
+        return Long.compare(this.getDelay(TimeUnit.MILLISECONDS),
+                o.getDelay(TimeUnit.MILLISECONDS));
     }
 }
