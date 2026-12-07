@@ -98,9 +98,10 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
 
     public LobbyBuilder addMeowFacts() {
         meowFact = new JLabel();
+        meowFact.setForeground(SetPalette.cardFace(true));
         meowFact.setFont(meowFact.getFont().deriveFont(22f));
         meowFact.setOpaque(true);
-        meowFact.setBackground(SetPalette.cardFace());
+        meowFact.setBackground(SetPalette.cardFace(false));
         meowFact.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(SetPalette.CARD_EDGE, 2),
                 BorderFactory.createEmptyBorder(16, 24, 16, 24)));

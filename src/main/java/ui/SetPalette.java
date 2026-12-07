@@ -40,8 +40,10 @@ public final class SetPalette {
         return COLOR_NAMES[index];
     }
 
-    public static Color cardFace() {
-        return FlatLaf.isLafDark() ? new Color(0xE9E4D6) : new Color(0xFBF8EF);
+    public static Color cardFace(boolean inverse) {
+        return inverse ?
+                FlatLaf.isLafDark() ? new Color(0xE9E4D6) : new Color(0xFBF8EF) :
+                FlatLaf.isLafDark() ? new Color(0x222120) : new Color(0x201F1E);
     }
 
 
