@@ -3,7 +3,9 @@ package entity;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 public class GameState {
 
@@ -24,6 +26,7 @@ public class GameState {
         MULTI
     }
 
+    // milliseconds
     private long time;
     private CardStuff cardStuff;
     private GameStatus status;
@@ -31,12 +34,16 @@ public class GameState {
     private HashMap<Integer, Player> players;
     private PlayerMode playerMode;
 
+    private long clockStartNanos = -1;
+    private long pauseStartedNanos = -1;
+    private long pausedNanos = 0;
+
     public GameState(CardStuff cardStuff, GameMode mode, Player[] players) {
         this.time = 0;
         this.cardStuff = Objects.requireNonNull(cardStuff);
         this.status = GameStatus.PLAYING;
         this.mode = Objects.requireNonNull(mode);
-        HashMap<Integer, Player> hashPlayers = new HashMap<>();
+        LinkedHashMap<Integer, Player> hashPlayers = new LinkedHashMap<>(); // has to be linked to preserve lobby order
         for (Player player : players) {
             if (hashPlayers.containsKey(player.getId())) {
                 throw new IllegalArgumentException(
@@ -46,6 +53,14 @@ public class GameState {
         }
         this.players = hashPlayers;
         this.playerMode = PlayerMode.SINGLE;
+    }
+
+    public PlayerMode getPlayerMode() {
+        return playerMode;
+    }
+
+    public void setPlayerMode(PlayerMode playerMode) {
+        this.playerMode = playerMode;
     }
 
     public long getTime() {
@@ -58,6 +73,54 @@ public class GameState {
                     "Time cannot be negative");
         }
         this.time = time;
+    }
+
+    /**
+     * Starts timing the game from zero
+     *
+     * @param nowNanos the current System.nanoTime()
+     */
+    public void startClock(long nowNanos) {
+        clockStartNanos = nowNanos;
+        pauseStartedNanos = -1;
+        pausedNanos = 0;
+    }
+
+    /**
+     * Stops counting time while the game is paused
+     *
+     * @param nowNanos the current System.nanoTime()
+     */
+    public void pauseClock(long nowNanos) {
+        if (clockStartNanos >= 0 && pauseStartedNanos < 0) {
+            pauseStartedNanos = nowNanos;
+        }
+    }
+
+    /**
+     * Starts counting time again after a pause (does nothing if you're not paused)
+     *
+     * @param nowNanos the current System.nanoTime()
+     */
+    public void resumeClock(long nowNanos) {
+        if (pauseStartedNanos >= 0) {
+            pausedNanos += nowNanos - pauseStartedNanos;
+            pauseStartedNanos = -1;
+        }
+    }
+
+    /**
+     * Stops the clock and stores the time played in millisecond (not counting pauses)
+     *
+     * @param nowNanos the current System.nanoTime()
+     */
+    public void stopClock(long nowNanos) {
+        if (clockStartNanos < 0) {
+            return;
+        }
+        resumeClock(nowNanos);
+        time = TimeUnit.NANOSECONDS.toMillis(Math.max(0, nowNanos - clockStartNanos - pausedNanos));
+        clockStartNanos = -1;
     }
 
     public CardStuff getCardStuff() {
@@ -80,21 +143,8 @@ public class GameState {
         return mode;
     }
 
-    public enum PlayerMode {
-        SINGLE_PLAYER,
-        MULTIPLAYER
-    }
-
     public void setMode(GameMode mode) {
         this.mode = Objects.requireNonNull(mode);
-    }
-
-    public PlayerMode getPlayerMode() {
-        return playerMode;
-    }
-
-    public void setPlayerMode(PlayerMode playerMode) {
-        this.playerMode = Objects.requireNonNull(playerMode);
     }
 
     public Player getPlayer(int id) {
@@ -104,14 +154,6 @@ public class GameState {
     //Returns every player in this game, in no particular order.
     public ArrayList<Player> getPlayers() {
         return new ArrayList<>(this.players.values());
-    }
-
-    public PlayerMode getPlayerMode() {
-        return playerMode;
-    }
-
-    public void setPlayerMode(PlayerMode playerMode) {
-        this.playerMode = playerMode;
     }
 
     public void addPlayer(Player player) {
@@ -124,5 +166,13 @@ public class GameState {
 
     public void removePlayer(int id) {
         players.remove(id);
+    }
+
+    public ArrayList<String> getUsernames() {
+        ArrayList<String> usernames = new ArrayList<>();
+        for (Player player : players.values()) {
+            usernames.add(player.getUsername());
+        }
+        return usernames;
     }
 }

@@ -1,6 +1,5 @@
 package network.client;
 
-import network.client.inputs.ClientEntryPoint;
 import network.client.inputs.ClientSocketReceiver;
 import network.client.outputs.ClientSocketBroadcaster;
 import network.shared.GameQueue;
@@ -8,11 +7,11 @@ import network.shared.GameQueue;
 import java.io.IOException;
 import java.net.Socket;
 import java.util.concurrent.*;
+import java.util.function.Consumer;
 
 /**
  * Client-side equivalent to ServerConnector.
  * Responsible for creating SocketReceivers and SocketBroadcasters. Kinda like a builder.
- * Kinda jank right now. Implementation is temporary. TODO: Fix this.
  */
 public class ClientConnector {
 
@@ -53,7 +52,7 @@ public class ClientConnector {
     }
 
     /**
-     * Fetches the broadcaster.
+     * Fetches the broadcaster. Remember to send username as handshake.
      * @return
      * @throws IOException
      */
@@ -71,5 +70,11 @@ public class ClientConnector {
     public ClientSocketReceiver getReceiver(GameQueue destination) throws IOException {
         System.out.println("(ClientConnector) Fetching receiver.");
         return new ClientSocketReceiver(socket, destination);
+    }
+
+    // overload that reports the ID back and callbacks (calls back?) when the connection closes
+    public ClientSocketReceiver getReceiver(GameQueue destination, Consumer<Integer> onPlayerId,
+                                            Runnable onDisconnect) throws IOException {
+        return new ClientSocketReceiver(socket, destination, onPlayerId, onDisconnect);
     }
 }

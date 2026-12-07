@@ -10,7 +10,7 @@ package shadow_realm.interface_adapters;
 //
 //    @Override
 //    public void prepareSuccessView(SetsOutputData outputData) {
-//        NoSetsMessage networkMessage = new NoSetsMessage(outputData.field(),
+//        NoSetsMessage networkMessage = new NoSetsMessage(outputData.cardMap(),
 //                outputData.added(), "");
 //        networkInputBoundary.sendMessage(
 //                MessageType.NO_SETS, networkMessage);

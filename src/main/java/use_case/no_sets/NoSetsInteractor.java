@@ -25,8 +25,8 @@ public class NoSetsInteractor implements NoSetsInputBoundary {
     }
 
     @Override
-    public void execute(NoSetsInputData data) {
-        var inputData = data.inputData();
+    public void execute() {
+        var inputData = cardStuff.getField();
         boolean flag = true;
         outerloop:
         for (int i : inputData) {
@@ -45,7 +45,7 @@ public class NoSetsInteractor implements NoSetsInputBoundary {
                     boolean result = setChecker.checkSet(ids);
 
                     if (result) {
-                        noSetsPresenter.prepareFailView("There is a set on the field.");
+                        noSetsPresenter.prepareFailView("There's still a set on the board.");
                         flag = false;
                         break outerloop;
                     }

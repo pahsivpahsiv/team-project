@@ -57,23 +57,52 @@ public class SVGShader {
             this.strokePaint = strokePaint;
         }
 
+//        @Override
+//        public void process(DomElement root) {
+//            String tag = root.tagName();
+//            if (Set.of("polygon", "path", "rect", "circle", "ellipse").contains(tag)) {
+//                String fillUid = UUID.randomUUID().toString();
+//                String strokeUid = UUID.randomUUID().toString();
+//
+//                root.document().registerNamedElement(fillUid, fillPaint);
+//                root.document().registerNamedElement(strokeUid, strokePaint);
+//
+//                // I have no idea don't ask me
+//                root.setAttribute("fill", "url(#" + fillUid + ")");
+//
+//                if (root.attribute("stroke") != null && !"none".equals(root.attribute("stroke"))) {
+//                    root.setAttribute("stroke", "url(#" + strokeUid + ")");
+//                }
+//            }
+//            root.children().forEach(this::process);
+//        }
+        /** Dunno if this works properly */
         @Override
         public void process(DomElement root) {
             String tag = root.tagName();
+
             if (Set.of("polygon", "path", "rect", "circle", "ellipse").contains(tag)) {
-                String fillUid = UUID.randomUUID().toString();
-                String strokeUid = UUID.randomUUID().toString();
+                String fill = root.attribute("fill");
 
-                root.document().registerNamedElement(fillUid, fillPaint);
-                root.document().registerNamedElement(strokeUid, strokePaint);
+                // Preserve transparent and pattern fills
+                if (fill != null
+                        && !"none".equals(fill)
+                        && !fill.startsWith("url(#")) {
 
-                // I have no idea don't ask me
-                root.setAttribute("fill", "url(#" + fillUid + ")");
+                    String fillUid = UUID.randomUUID().toString();
+                    root.document().registerNamedElement(fillUid, fillPaint);
+                    root.setAttribute("fill", "url(#" + fillUid + ")");
+                }
 
-                if (root.attribute("stroke") != null && !"none".equals(root.attribute("stroke"))) {
+                if (root.attribute("stroke") != null
+                        && !"none".equals(root.attribute("stroke"))) {
+
+                    String strokeUid = UUID.randomUUID().toString();
+                    root.document().registerNamedElement(strokeUid, strokePaint);
                     root.setAttribute("stroke", "url(#" + strokeUid + ")");
                 }
             }
+
             root.children().forEach(this::process);
         }
     }

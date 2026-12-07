@@ -9,6 +9,8 @@ import use_case.no_sets.NoSetsInputData;
 import use_case.no_sets.SetsOutputData;
 import use_case.player_connected.PlayerConnectedInputData;
 import use_case.player_connected.PlayerConnectedOutputData;
+import use_case.player_disconnected.PlayerDisconnectedInputData;
+import use_case.player_disconnected.PlayerDisconnectedOutputData;
 import use_case.regular_end_game.RegularEndGameOutputData;
 import use_case.set_check.SetCheckInputData;
 import use_case.set_check.SetCheckOutputData;
@@ -24,6 +26,9 @@ import use_case.pause_game.PauseGameOutputData;
  * Currently only contains information for server-bound requests.
  */
 public enum MessageType{
+
+    FAILED(ErrorMessage.class),
+
     SET_CHECK(SetCheckInputData.class),
     SET_CHECK_RETURN(SetCheckOutputData.class),
 
@@ -41,6 +46,9 @@ public enum MessageType{
 
     PLAYER_CONNECTED(PlayerConnectedInputData.class),
     PLAYER_CONNECTED_RETURN(PlayerConnectedOutputData.class),
+
+    PLAYER_DISCONNECTED(PlayerDisconnectedInputData.class),
+    PLAYER_DISCONNECTED_RETURN(PlayerDisconnectedOutputData.class),
 
     SET_USERNAME(SetUsernameInputData.class),
     SET_USERNAME_RETURN(SetUsernameOutputData.class),

@@ -43,6 +43,7 @@ public class PauseGameInteractor implements PauseGameInputBoundary {
         }
 
         gameState.setStatus(GameState.GameStatus.PAUSED);
+        gameState.pauseClock(System.nanoTime());
 
         PauseGameOutputData outputData =
                 new PauseGameOutputData(gameState.getStatus());
@@ -65,6 +66,7 @@ public class PauseGameInteractor implements PauseGameInputBoundary {
         }
 
         gameState.setStatus(GameState.GameStatus.PLAYING);
+        gameState.resumeClock(System.nanoTime());
 
         PauseGameOutputData outputData =
                 new PauseGameOutputData(gameState.getStatus());

@@ -2,9 +2,9 @@
 package UnitTest;
 
 import entity.GameState;
+import interface_adapters.board.BoardState;
+import interface_adapters.board.BoardViewModel;
 import interface_adapters.pause_game.PauseGamePresenter;
-import interface_adapters.pause_game.PauseGameState;
-import interface_adapters.pause_game.PauseGameViewModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.pause_game.PauseGameOutputData;
@@ -13,12 +13,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PauseGamePresenterTest {
 
-    private PauseGameViewModel viewModel;
+    private BoardViewModel viewModel;
     private PauseGamePresenter presenter;
 
     @BeforeEach
     void setUp() {
-        viewModel = new PauseGameViewModel();
+        viewModel = new BoardViewModel();
         presenter = new PauseGamePresenter(viewModel);
     }
 
@@ -30,11 +30,12 @@ class PauseGamePresenterTest {
 
         presenter.prepareSuccessView(outputData);
 
-        PauseGameState state = viewModel.getState();
+        BoardState state = viewModel.getState();
 
         assertEquals(GameState.GameStatus.PAUSED,
                 state.getStatus());
         assertNull(state.getErrorMessage());
+        assertEquals(BoardState.BoardEvent.PAUSED, state.getLastEvent());
     }
 
     @Test
@@ -51,6 +52,8 @@ class PauseGamePresenterTest {
         assertEquals(GameState.GameStatus.PLAYING,
                 viewModel.getState().getStatus());
         assertNull(viewModel.getState().getErrorMessage());
+        assertEquals(BoardState.BoardEvent.RESUMED,
+                viewModel.getState().getLastEvent());
     }
 
     @Test
@@ -63,6 +66,8 @@ class PauseGamePresenterTest {
 
         assertEquals(GameState.GameStatus.PLAYING,
                 viewModel.getState().getStatus());
+        assertEquals(BoardState.BoardEvent.NONE,
+                viewModel.getState().getLastEvent());
     }
 
     @Test

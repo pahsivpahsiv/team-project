@@ -12,6 +12,8 @@ import java.awt.*;
  * nudge and shadow) by {@link TiltedCard}.
  */
 public class TheForce {
+    public static boolean reduceMotion = false;
+
     /**
      * Moves a levitated component so its top-left lands on {@code end}.
      */
@@ -85,6 +87,7 @@ public class TheForce {
      * Tilts a levitated component towards a mouse position (given in the component's own coordinates).
      */
     public static void tiltTo(JComponent target, Point mouse, double maxTilt) {
+        if (reduceMotion) return;
         Levitation lev = Levitation.find(target);
         if (lev == null) return;
 

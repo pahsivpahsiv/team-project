@@ -1,0 +1,15 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100">
+  <defs>
+    <pattern id="stripes" patternUnits="userSpaceOnUse"
+             width="12" height="12" patternTransform="rotate(45)">
+      <rect width="4" height="12" fill="currentColor"/>
+    </pattern>
+  </defs>
+
+  <rect x="4" y="14" width="192" height="72"
+        rx="36" ry="36"
+        fill="url(#stripes)"
+        stroke="currentColor"
+        stroke-width="4"/>
+</svg>

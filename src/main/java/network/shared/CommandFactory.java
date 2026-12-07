@@ -32,10 +32,14 @@ public class CommandFactory {
      */
     public GameCommand convert(NetworkRequest request, int playerId){
         NetworkMessage data = decoder.decode(request);
-        Runnable runnable = executors.get(request.type()).apply(data);
+        // changed because it was causing problems, apparently this is the solution?
+        Function<NetworkMessage, Runnable> executor = executors.get(request.type());
+        if (executor == null) {
+            System.out.println("(CommandFactory) No handler for " + request.type() + ", ignoring it.");
+            return new GameCommand(() -> { }, playerId, request.timestamp(), 0, request.type());
+        }
+        Runnable runnable = executor.apply(data);
         // default delay is currently 5000, can be changed as needed or taken as input
-        return new GameCommand(runnable, data, playerId, request.timestamp(), 200);
+        return new GameCommand(runnable, playerId, request.timestamp(), 200, request.type());
     }
-
-
 }

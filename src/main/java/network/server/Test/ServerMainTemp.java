@@ -1,7 +1,11 @@
 package network.server.Test;
 
+import entity.CardStuff;
+import entity.GameState;
+import entity.Player;
 import network.messages.NetworkMessage;
 import network.messages.MessageType;
+import network.server.outputs.ServerBroadcasterManager;
 import network.shared.CommandFactory;
 import network.shared.GameQueue;
 import network.server.ServerConnector;
@@ -25,8 +29,10 @@ public class ServerMainTemp {
 
     public static void main(String[] args) throws IOException {
         var executors = new HashMap<MessageType, Function<NetworkMessage, Runnable>>();
-        var serverPresenter = new ServerPresenter();
-        PlayerConnectedInputBoundary playerConnected = new PlayerConnectedInteractor(serverPresenter);
+        var broadcasterManager = new ServerBroadcasterManager();
+        var serverPresenter = new ServerPresenter(broadcasterManager);
+        var gameState = new GameState(new CardStuff(), GameState.GameMode.SET, new Player[] {});
+        PlayerConnectedInputBoundary playerConnected = new PlayerConnectedInteractor(serverPresenter,gameState);
         executors.put(
                 PLAYER_CONNECTED,
                 data -> {
@@ -41,8 +47,8 @@ public class ServerMainTemp {
                     return () -> controller.execute(input);
                 });
         CommandFactory factory = new CommandFactory(executors);
-        GameQueue game = new GameQueue(factory, new DelayQueue<>());
-        var connector = new ServerConnector(game, 0, serverPresenter);
+        GameQueue game = new GameQueue(factory, new DelayQueue<>(), broadcasterManager);
+        var connector = new ServerConnector(game, 0, broadcasterManager);
         Thread t = new Thread(connector);
         t.start();
         game.run();

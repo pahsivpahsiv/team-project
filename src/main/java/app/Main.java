@@ -1,8 +1,9 @@
 package app;
 
-import app.scene_builders.AppBuilder;
-import app.scene_builders.MenuBuilder;
-import app.scene_builders.SceneLoader;
+import data_access.FileSettingsDataAccessObject;
+import view.AppBuilder;
+import view.MenuBuilder;
+import view.SceneLoader;
 
 import javax.swing.*;
 import java.io.IOException;
@@ -32,17 +33,19 @@ public class Main {
 
         // --------------------------= Swing // UI Setup =---------------------------
 
-        FlatLafSetup.init();
+        System.setProperty("flatlaf.uiScale", "1.3");
+        FileSettingsDataAccessObject settingsDataAccess = new FileSettingsDataAccessObject(
+                appDataDir.resolve("settings.properties").toString());
+        FlatLafSetup.apply(settingsDataAccess.load().theme());
 
-        AppBuilder appBuilder = new AppBuilder();
-        JFrame application = appBuilder
-                .createApplication()
+        JFrame application = new AppBuilder(appDataDir, settingsDataAccess)
                 .setupApplication()
+                .addMenuScene()
+                .addSettingsScene()
+                .addLobbyScene()
+                .addGameScene()
+                .addEndGameScene()
                 .build();
-        SceneLoader.EnterApplication(appBuilder);
-
-        MenuBuilder menuBuilder = new MenuBuilder(appBuilder);
-        SceneLoader.EnterScene(menuBuilder);
 
         application.pack();
         application.setLocationRelativeTo(null);

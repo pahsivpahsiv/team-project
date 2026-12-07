@@ -24,20 +24,29 @@ public abstract class SocketReceiver implements Runnable {
     public void run() {
         try {
             String message;
+            handshake(in.readLine());
             while ((message = in.readLine()) != null) {
                 // readLine() returns null when connection terminates, otherwise blocks until input
                 send(message);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            // Normal for this to occur when someone leaves the lobby so I removed the stack trace
+            System.out.println("(SocketReceiver) Connection closed: " + e.getMessage());
         } finally {
             try {
                 socket.close();
             } catch (IOException e) {
                 e.printStackTrace();
             }
+            disconnected();
         }
     }
     protected abstract void send(String message);
+    protected abstract void handshake(String message);
 
+    /**
+     * Called when the connection closes for some reason
+     */
+    protected void disconnected() {
+    }
 }

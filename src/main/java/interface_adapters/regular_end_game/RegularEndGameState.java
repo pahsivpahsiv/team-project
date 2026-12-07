@@ -1,6 +1,6 @@
 package interface_adapters.regular_end_game;
 
-import use_case.regular_end_game.PlayerResult;
+import interface_adapters.end_game.ScoreboardRow;
 
 import java.util.ArrayList;
 
@@ -9,25 +9,25 @@ import java.util.ArrayList;
  */
 public class RegularEndGameState {
 
-    private ArrayList<PlayerResult> results = new ArrayList<>();
-    private ArrayList<Integer> winnerIds = new ArrayList<>();
+    private ArrayList<ScoreboardRow> rows = new ArrayList<>();
+    private ArrayList<String> winnerNames = new ArrayList<>();
     private long timePlayed;
     private String errorMessage;
 
-    public ArrayList<PlayerResult> getResults() {
-        return results;
+    public ArrayList<ScoreboardRow> getRows() {
+        return rows;
     }
 
-    public void setResults(ArrayList<PlayerResult> results) {
-        this.results = results;
+    public void setRows(ArrayList<ScoreboardRow> rows) {
+        this.rows = rows;
     }
 
-    public ArrayList<Integer> getWinnerIds() {
-        return winnerIds;
+    public ArrayList<String> getWinnerNames() {
+        return winnerNames;
     }
 
-    public void setWinnerIds(ArrayList<Integer> winnerIds) {
-        this.winnerIds = winnerIds;
+    public void setWinnerNames(ArrayList<String> winnerNames) {
+        this.winnerNames = winnerNames;
     }
 
     public long getTimePlayed() {
