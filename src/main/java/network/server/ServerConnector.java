@@ -21,6 +21,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * Currently has a temporary scaffold for taking input, but not outputs.
  */
 public class ServerConnector implements Runnable {
+    // This was previously 5000 but apparently that's taken on Mac so I made it better
+    public static final int PORT = 6767;
+
     private final ServerSocket listener;
     private final List<Thread> connections;
     private final GameQueue queue;
@@ -32,7 +35,7 @@ public class ServerConnector implements Runnable {
         this.broadcasterManager = broadcasterManager;
         this.connections = new ArrayList<Thread>();
         try {
-            this.listener = new ServerSocket(5000);
+            this.listener = new ServerSocket(PORT);
             System.out.println("(ServerConnector) Port opened!");
         } catch (IOException e) {
             throw new RuntimeException(e);

@@ -7,6 +7,7 @@ import network.messages.NetworkMessage;
 import network.messages.MessageType;
 import network.client.outputs.ClientOutput;
 import network.client.outputs.ClientRequestComposer;
+import network.server.ServerConnector;
 import network.shared.CommandFactory;
 import network.shared.GameQueue;
 
@@ -22,7 +23,7 @@ import java.util.function.Function;
 public class ClientMainTemp {
     static void main(String[] args) throws IOException, InterruptedException, ExecutionException {
         // Connect to server (blocks)
-        ClientConnector connector = new ClientConnector("localhost",5000);
+        ClientConnector connector = new ClientConnector("localhost", ServerConnector.PORT);
         // Get broadcaster
         ClientOutput broadcaster = connector.getBroadCaster();
         // Get receiver

@@ -38,7 +38,7 @@ public class ServerBroadcasterManager {
         } else {
             ServerSocketBroadcaster broadcaster = new ServerSocketBroadcaster(socket);
             playerList.put(playerId, broadcaster);
-            broadcaster.send("Connection Successful");
+            broadcaster.send(String.valueOf(playerId)); // this is used by ClientSocketReceiver
             System.out.println("(Server Presenter) Player added. ID: " + playerId);
             return 0;
         }

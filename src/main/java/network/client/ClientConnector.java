@@ -7,6 +7,7 @@ import network.shared.GameQueue;
 import java.io.IOException;
 import java.net.Socket;
 import java.util.concurrent.*;
+import java.util.function.Consumer;
 
 /**
  * Client-side equivalent to ServerConnector.
@@ -69,5 +70,11 @@ public class ClientConnector {
     public ClientSocketReceiver getReceiver(GameQueue destination) throws IOException {
         System.out.println("(ClientConnector) Fetching receiver.");
         return new ClientSocketReceiver(socket, destination);
+    }
+
+    // overload that reports the ID back
+    public ClientSocketReceiver getReceiver(GameQueue destination, Consumer<Integer> onPlayerId) throws IOException {
+        System.out.println("(ClientConnector) Fetching receiver.");
+        return new ClientSocketReceiver(socket, destination, onPlayerId);
     }
 }

@@ -1,17 +1,22 @@
 package view;
 
 import app.FlatLafSetup;
+import app.GameServer;
+
 import data_access.FilePlayerDataAccessObject;
+
 import interface_adapters.ViewManagerModel;
 import interface_adapters.board.BoardViewModel;
 import interface_adapters.end_game.EndGameController;
 import interface_adapters.end_game.EndGamePresenter;
 import interface_adapters.end_game.EndGameViewModel;
+import interface_adapters.lobby.LobbyMeowFactsPresenter;
 import interface_adapters.lobby.LobbyViewModel;
 import interface_adapters.meow_facts.MeowFactsController;
 import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.no_sets.NoSetsClientPresenter;
 import interface_adapters.pause_game.PauseGameClientController;
+import interface_adapters.pause_game.PauseGamePresenter;
 import interface_adapters.regular_end_game.RegularEndGamePresenter;
 import interface_adapters.regular_end_game.RegularEndGameViewModel;
 import interface_adapters.set_check.SetCheckClientController;
@@ -24,16 +29,22 @@ import interface_adapters.settings.SettingsPresenter;
 import interface_adapters.settings.SettingsViewModel;
 import interface_adapters.start_game.StartGameClientController;
 import interface_adapters.start_game.StartGamePresenter;
-import interface_adapters.pause_game.PauseGameClientController;
+
 import network.client.ClientConnector;
 import network.client.outputs.ClientRequestComposer;
+import network.client.outputs.ClientSocketBroadcaster;
 import network.client.outputs.SwitchableNetwork;
+import network.messages.ErrorMessage;
 import network.messages.MessageType;
 import network.messages.NetworkMessage;
+import network.server.ServerConnector;
 import network.shared.CommandFactory;
 import network.shared.GameQueue;
+
 import use_case.end_game.EndGameOutputData;
+import use_case.meow_facts.MeowFactsOutputData;
 import use_case.no_sets.SetsOutputData;
+import use_case.pause_game.PauseGameOutputData;
 import use_case.regular_end_game.RegularEndGameOutputData;
 import use_case.set_check.SetCheckOutputData;
 import use_case.set_username.SetUsernameInteractor;
@@ -79,6 +90,9 @@ public class AppBuilder {
     // Server replies are routed by message type to a client presenter (ClientMainTemp does one of these)
     private final Map<MessageType, Function<NetworkMessage, Runnable>> clientExecutors = new HashMap<>();
 
+    private LobbyMeowFactsPresenter meowPresenter; // set in addLobbyScene, also used for failures
+    private GameServer server; // only on the host; started the first time they host
+
     public AppBuilder(Path appDataDir, SettingsDataAccessInterface settingsDataAccess) {
         this.playerDataAccess = new FilePlayerDataAccessObject(
                 appDataDir.resolve("players.txt").toString());
@@ -122,8 +136,11 @@ public class AppBuilder {
         var startGame = new StartGameClientController(network);
         var meowFacts = new MeowFactsController(network);
         var startPresenter = new StartGamePresenter(boardViewModel, viewManagerModel); // switches to the game
+        meowPresenter = new LobbyMeowFactsPresenter(lobbyViewModel);
         clientExecutors.put(START_GAME_RETURN,
                 d -> () -> startPresenter.prepareSuccessView((StartGameOutputData) d));
+        clientExecutors.put(MEOW_FACTS_RETURN,
+                d -> () -> meowPresenter.prepareSuccessView((MeowFactsOutputData) d));
         // TODO: IMPLEMENTATION TASK - LOBBY_UPDATE_RETURN -> a presenter that fills lobbyViewModel's player list
 
         sceneLoader.register(LobbyViewModel.VIEW_NAME, new LobbyBuilder(
@@ -134,7 +151,7 @@ public class AppBuilder {
     public AppBuilder addGameScene() {
         var setCheck = new SetCheckClientController(network);
         var noSets = new NoSetsClientController(network);
-        var pause = new PauseGameClientController(network); // TODO: IMPLEMENTATION TASK - doesn't exist yet
+        var pause = new PauseGameClientController(network);
         var endGame = new EndGameController(network);
 
         var setCheckPresenter = new SetCheckClientPresenter(boardViewModel);
@@ -145,6 +162,21 @@ public class AppBuilder {
 //                d -> () -> setCheckPresenter.prepareFailView((SetCheckFailData) d));
         clientExecutors.put(NO_SETS_RETURN,
                 d -> () -> noSetsPresenter.prepareSuccessView((SetsOutputData) d));
+
+        var pausePresenter = new PauseGamePresenter(boardViewModel);
+        clientExecutors.put(PAUSE_GAME_RETURN,
+                d -> () -> pausePresenter.prepareSuccessView((PauseGameOutputData) d));
+
+        clientExecutors.put(FAILED, d -> () -> {
+            ErrorMessage error = (ErrorMessage) d;
+            switch (error.type()) {
+                case SET_CHECK -> setCheckPresenter.prepareFailView(error.message());
+                case NO_SETS -> noSetsPresenter.prepareFailView(error.message());
+                case PAUSE_GAME -> pausePresenter.prepareFailView(error.message());
+                case MEOW_FACTS -> meowPresenter.prepareFailView(error.message());
+                default -> System.out.println("(AppBuilder) Server error for " + error.type() + ": " + error.message());
+            }
+        });
 
         sceneLoader.register(BoardViewModel.VIEW_NAME,
                 new GameBuilder(boardViewModel, setCheck, noSets, pause, endGame));
@@ -183,7 +215,17 @@ public class AppBuilder {
     }
 
     private void hostLobby() {
-        // TODO: IMPLEMENTATION TASK port ServerMainTemp into this
+        if (server == null) {
+            try {
+                GameServer newServer = new GameServer();
+                newServer.start();
+                server = newServer;
+            } catch (RuntimeException e) {
+                // Usually means something else is already using the port.
+                System.out.println("Could not start the server: " + e.getMessage());
+                return;
+            }
+        }
 
         lobbyViewModel.getState().setHost(true);
         joinLobby("localhost");
@@ -195,16 +237,36 @@ public class AppBuilder {
     private void joinLobby(String address) {
         try {
             // port of ClientMainTemp
-            ClientConnector connector = new ClientConnector(address, 5000);
+            ClientConnector connector = new ClientConnector(address, ServerConnector.PORT);
+            ClientSocketBroadcaster broadcaster = connector.getBroadCaster();
+            // server reads the first line as our username
+            broadcaster.send(username());
+
             GameQueue inbound = new GameQueue(new CommandFactory(clientExecutors), new LinkedBlockingQueue<>());
-            new Thread(connector.getReceiver(inbound)).start();
-            new Thread(inbound).start();
-            network.connect(new ClientRequestComposer(connector.getBroadCaster(), 0 /* TODO: IMPLEMENTATION TASK real id */));
+
+            // server gives us back an id
+            startDaemon(connector.getReceiver(inbound, id -> boardViewModel.getState().setPlayerId(id)),
+                    "client-receiver");
+            startDaemon(inbound, "client-queue");
+            network.connect(new ClientRequestComposer(broadcaster, 0));
+
             show(LobbyViewModel.VIEW_NAME);
         } catch (Exception e) {
             // TODO: probably show this in the join popup
             System.out.println("Could not connect: " + e.getMessage());
         }
+    }
+
+    private String username() {
+        String name = setUsernameViewModel.getState().getUsername();
+        return name == null || name.isBlank() ? "Player" : name;
+    }
+
+    // I've always wanted to start my daemons and now you can as well! with the power of Multithreading™
+    private static void startDaemon(Runnable task, String name) {
+        Thread thread = new Thread(task, name);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void leaveLobby() {

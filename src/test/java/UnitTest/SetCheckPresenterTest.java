@@ -20,6 +20,7 @@ public class SetCheckPresenterTest {
     @BeforeEach
     void setUp() {
         viewModel = new BoardViewModel();
+        viewModel.getState().setPlayerId(1);
 
         presenter = new SetCheckClientPresenter(
                 viewModel);
