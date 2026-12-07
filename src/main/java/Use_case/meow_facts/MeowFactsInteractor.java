@@ -1,7 +1,5 @@
 package use_case.meow_facts;
 
-import data_access.ApiException;
-import data_access.MeowFactsDataAccessInterface;
 import network.messages.MessageType;
 import network.server.outputs.ServerOutputBoundary;
 
