@@ -9,6 +9,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.stream.IntStream;
 
 import static ui.layout.UIPartitionConstants.*;
@@ -17,8 +18,8 @@ public class MGPopupDialog implements IMenuGrafter<MGPopupDialog.Params> {
     public static class Params {
         public String titleText;
         public String templateText;
-        // Has to be a hashmap or the buttons can be reordered arbitrarily
-        public HashMap<String, ActionListener> buttons;
+        // Has to be a linked hashmap or the buttons can be reordered arbitrarily
+        public LinkedHashMap<String, ActionListener> buttons;
     }
 
     private JTextField field;

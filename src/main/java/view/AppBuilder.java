@@ -3,10 +3,14 @@ package view;
 import data_access.FilePlayerDataAccessObject;
 import interface_adapters.ViewManagerModel;
 import interface_adapters.board.BoardViewModel;
+import interface_adapters.end_game.EndGamePresenter;
+import interface_adapters.end_game.EndGameViewModel;
 import interface_adapters.lobby.LobbyViewModel;
 import interface_adapters.meow_facts.MeowFactsController;
 import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.no_sets.NoSetsClientPresenter;
+import interface_adapters.regular_end_game.RegularEndGamePresenter;
+import interface_adapters.regular_end_game.RegularEndGameViewModel;
 import interface_adapters.set_check.SetCheckClientController;
 import interface_adapters.set_check.SetCheckClientPresenter;
 import interface_adapters.set_username.SetUsernamePresenter;
@@ -20,7 +24,9 @@ import network.messages.MessageType;
 import network.messages.NetworkMessage;
 import network.shared.CommandFactory;
 import network.shared.GameQueue;
+import use_case.end_game.EndGameOutputData;
 import use_case.no_sets.SetsOutputData;
+import use_case.regular_end_game.RegularEndGameOutputData;
 import use_case.set_check.SetCheckOutputData;
 import use_case.set_username.SetUsernameInteractor;
 import use_case.start_game.StartGameOutputData;
@@ -28,6 +34,7 @@ import use_case.start_game.StartGameOutputData;
 import javax.swing.*;
 import java.awt.*;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -52,6 +59,8 @@ public class AppBuilder {
     private final BoardViewModel boardViewModel = new BoardViewModel();
     private final LobbyViewModel lobbyViewModel = new LobbyViewModel();
     private final SetUsernameViewModel setUsernameViewModel = new SetUsernameViewModel();
+    private final EndGameViewModel endGameViewModel = new EndGameViewModel();
+    private final RegularEndGameViewModel regularEndGameViewModel = new RegularEndGameViewModel();
 
     // Server replies are routed by message type to a client presenter (ClientMainTemp does one of these)
     private final Map<MessageType, Function<NetworkMessage, Runnable>> clientExecutors = new HashMap<>();
@@ -78,7 +87,7 @@ public class AppBuilder {
 
     public AppBuilder addSettingsScene() {
         var presenter = new SetUsernamePresenter(setUsernameViewModel);
-        var controller = new SetUsernameController(
+        var controller = new SetUsernameClientController(
                 new SetUsernameInteractor(playerDataAccess, presenter));
         sceneLoader.register(SetUsernameViewModel.VIEW_NAME, new SettingsBuilder(
                 setUsernameViewModel, controller, () -> show(MenuBuilder.VIEW_NAME)));
@@ -87,7 +96,7 @@ public class AppBuilder {
 
     public AppBuilder addLobbyScene() {
         var startGame = new StartGameClientController(network);
-        var meowFacts = new MeowFactsController(/* TODO: IMPLEMENTATION TASK - call the interactor locally */);
+        var meowFacts = new MeowFactsController(network);
         var startPresenter = new StartGamePresenter(boardViewModel, viewManagerModel); // switches to the game
         clientExecutors.put(START_GAME_RETURN,
                 d -> () -> startPresenter.prepareSuccessView((StartGameOutputData) d));
@@ -102,6 +111,7 @@ public class AppBuilder {
         var setCheck = new SetCheckClientController(network);
         var noSets = new NoSetsClientController(network);
         var pause = new PauseGameClientController(network); // TODO: IMPLEMENTATION TASK - doesn't exist yet
+        var endGame = new EndGameClientController(network);
 
         var setCheckPresenter = new SetCheckClientPresenter(boardViewModel);
         var noSetsPresenter = new NoSetsClientPresenter(boardViewModel);
@@ -113,7 +123,28 @@ public class AppBuilder {
                 d -> () -> noSetsPresenter.prepareSuccessView((SetsOutputData) d));
 
         sceneLoader.register(BoardViewModel.VIEW_NAME,
-                new GameBuilder(boardViewModel, setCheck, noSets, pause));
+                new GameBuilder(boardViewModel, setCheck, noSets, pause, endGame));
+        return this;
+    }
+
+    public AppBuilder addEndGameScene() {
+        var earlyPresenter = new EndGamePresenter(endGameViewModel);
+        var regularPresenter = new RegularEndGamePresenter(regularEndGameViewModel);
+
+        clientExecutors.put(EARLY_END_GAME_RETURN, d -> () -> {
+            regularEndGameViewModel.getState().setRows(new ArrayList<>());
+            earlyPresenter.prepareSuccessView((EndGameOutputData) d);
+            show(EndGameBuilder.VIEW_NAME);
+        });
+        clientExecutors.put(END_GAME_RETURN, d -> () -> {
+            regularPresenter.prepareSuccessView((RegularEndGameOutputData) d);
+            show(EndGameBuilder.VIEW_NAME);
+        });
+
+        sceneLoader.register(EndGameBuilder.VIEW_NAME, new EndGameBuilder(
+                regularEndGameViewModel, endGameViewModel,
+                () -> show(LobbyViewModel.VIEW_NAME),
+                this::leaveLobby));
         return this;
     }
 

@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import ui.MGHelpers;
 import ui.components.MGButtonGroup;
 import ui.components.MGPopupDialog;
+import ui.layout.PopupLayer;
 import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
@@ -13,6 +14,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+
+import static ui.layout.UIPartitionConstants.*;
 
 /**
  * Scene Builder for the main menu that populates buttons and settings.
@@ -42,9 +45,9 @@ public class MenuBuilder implements ISceneBuilder {
 
     public MenuBuilder addScreenRegions(){
         var partition = new UIPartition(mainPanel, new int[][]{ // TODO: replace magic numbers
-                {0, 1, 1, 2},
-                {3, 4, 4, 4},
-                {5, 5, 5, 5},
+                {NW.getCode(), N.getCode(), N.getCode(), NE.getCode()},
+                {W.getCode(), E.getCode(), E.getCode(), E.getCode()},
+                {S.getCode(), S.getCode(), S.getCode(), S.getCode()},
         }, UIPartition.ImageType.Default);
         screenRegions = partition.map;
 
@@ -69,8 +72,8 @@ public class MenuBuilder implements ISceneBuilder {
      */
     public MenuBuilder addControlFlow(){
         MGButtonGroup buttonGroup = new MGButtonGroup();
-        screenRegions.get(3).setLayout(new FlowLayout(FlowLayout.LEFT)); // TODO: Replace "3" with a static final var
-        buttonGroup.graft(screenRegions.get(3), MGHelpers.construct(new MGButtonGroup.Params(), p ->
+        screenRegions.get(W.getCode()).setLayout(new FlowLayout(FlowLayout.LEFT));
+        buttonGroup.graft(screenRegions.get(W.getCode()), MGHelpers.construct(new MGButtonGroup.Params(), p ->
         {
             // figured out how to give consistent order, I have become more powerful
             p.buttons = new LinkedHashMap<>();
@@ -89,45 +92,17 @@ public class MenuBuilder implements ISceneBuilder {
      * Creates a lobby popup where you can enter a code
      */
     private void joinLobbyPopup(){
-        JLayeredPane layeredPane = SwingUtilities.getRootPane(mainPanel).getLayeredPane();
-        JPanel layerPanel = getLayerPanel(layeredPane); // IntelliJ suggested splitting this so I did
-
-        UIPartition layerPartition = new UIPartition(layerPanel, UIPartitionConstants.get3x3(), UIPartition.ImageType.Default);
-        layerPartition.map.values().forEach(cell -> cell.setOpaque(false));
-        var center = layerPartition.map.get(UIPartitionConstants.CENTER.getCode());
+        PopupLayer popup = PopupLayer.open(mainPanel);
         MGPopupDialog popupDialog = new MGPopupDialog();
-        popupDialog.graft(center, MGHelpers.construct(new MGPopupDialog.Params(), x -> {
-            x.buttons = new HashMap<>(Map.of(
-                    "Connect", MGHelpers.asAction(() -> onJoinLobby.accept(popupDialog.getInputString())),
-                    "Cancel", MGHelpers.asAction(() -> {
-                            layeredPane.remove(layerPanel);
-                            layeredPane.repaint();
-                        })
-            ));
+        popupDialog.graft(popup.content(), MGHelpers.construct(new MGPopupDialog.Params(), x -> {
+            x.buttons = new LinkedHashMap<>();
+            x.buttons.put("Connect", MGHelpers.asAction(() -> {
+                String address = popupDialog.getInputString();
+                popup.close();
+                onJoinLobby.accept(address);
+            }));
+            x.buttons.put("Cancel", MGHelpers.asAction(popup::close));
         }));
-
-        layeredPane.add(layerPanel, JLayeredPane.POPUP_LAYER);
-        layeredPane.revalidate();
-        layeredPane.repaint();
-    }
-
-    @NotNull
-    private static JPanel getLayerPanel(JLayeredPane layeredPane) {
-        JPanel layerPanel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                g.setColor(getBackground());
-                g.fillRect(0, 0, getWidth(), getHeight());
-                super.paintComponent(g);
-            }
-        };
-        layerPanel.setOpaque(false);
-        layerPanel.setBackground(new Color(67, 67, 67, 100)); // TODO: replace magic numbers
-        layerPanel.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
-        layerPanel.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
-        // Dummy listener to stop buttons below from catching clicks
-        layerPanel.addMouseListener(new java.awt.event.MouseAdapter() {});
-        return layerPanel;
     }
 
     @Override

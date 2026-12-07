@@ -40,6 +40,7 @@ public class Main {
                 .addSettingsScene()
                 .addLobbyScene()
                 .addGameScene()
+                .addEndGameScene()
                 .build();
 
         application.pack();
