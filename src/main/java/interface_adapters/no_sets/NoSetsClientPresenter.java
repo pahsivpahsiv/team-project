@@ -1,5 +1,6 @@
 package interface_adapters.no_sets;
 
+import interface_adapters.ViewManagerModel;
 import interface_adapters.board.BoardState;
 import interface_adapters.board.BoardViewModel;
 import use_case.no_sets.NoSetsOutputBoundary;
@@ -18,6 +19,8 @@ public class NoSetsClientPresenter implements NoSetsOutputBoundary {
         BoardState state = viewModel.getState();
         state.setField(input.field());
         state.setNewCards(input.added());
+        state.setErrorMessage(null);
+        state.setLastEvent(BoardState.BoardEvent.FIELD_REFRESHED);
         viewModel.notifyStateChanged();
     }
 
