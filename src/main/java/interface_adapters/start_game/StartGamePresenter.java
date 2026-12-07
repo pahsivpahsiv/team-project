@@ -23,7 +23,7 @@ public class StartGamePresenter
 
     @Override
     public void prepareSuccessView(StartGameOutputData outputData) {
-
+        System.out.println("(StartGamePresenter) I'm being ran!");
         BoardState state = boardViewModel.getState();
 
         state.setStatus(outputData.status());
@@ -40,6 +40,8 @@ public class StartGamePresenter
         }
 
         state.setLastEvent(BoardState.BoardEvent.GAME_STARTED);
+
+        System.out.println("(StartGamePresenter) Board" + boardViewModel.getState().getField());
 
         boardViewModel.notifyStateChanged();
 

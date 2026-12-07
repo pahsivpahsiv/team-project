@@ -90,9 +90,9 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
     public GameBuilder addCardArea() {
         cardArea = new UIPartition(screenRegions.get(CENTER.getCode()), new int[][]{
                 // TODO: These numbers could be made less magic, they're just 0-14 for card indexing purposes
-                {  0,   1,   2,   3,   4},
-                {  5,   6,   7,   8,   9},
-                { 10,  11,  12,  13,  14}, // I put this comma here because it looks nice, no other reason
+                {  0,   3,   6,   9,   12},
+                {  1,   4,   7,   10,   13},
+                { 2,  5,  8,  11,  14}, // I put this comma here because it looks nice, no other reason
         }, UIPartition.ImageType.Default, new Insets(15, 15, 15, 15));
         for(int i : cardArea.map.keySet()) {
             JPanel target = cardArea.map.get(i);
