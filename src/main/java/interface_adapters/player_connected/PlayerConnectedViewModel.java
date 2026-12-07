@@ -1,8 +1,5 @@
 package interface_adapters.player_connected;
 
-import interface_adapters.no_sets.NoSetsState;
-import interface_adapters.no_sets.NoSetsViewModelListener;
-
 import java.util.ArrayList;
 import java.util.List;
 

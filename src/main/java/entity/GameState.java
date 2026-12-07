@@ -48,6 +48,14 @@ public class GameState {
         this.playerMode = PlayerMode.SINGLE;
     }
 
+    public PlayerMode getPlayerMode() {
+        return playerMode;
+    }
+
+    public void setPlayerMode(PlayerMode playerMode) {
+        this.playerMode = playerMode;
+    }
+
     public long getTime() {
         return time;
     }

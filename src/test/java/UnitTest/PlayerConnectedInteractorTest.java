@@ -36,7 +36,8 @@ public class PlayerConnectedInteractorTest {
     @BeforeEach
     void setUp() {
         CardStuff cardStuff = new CardStuff();
-        gameState = new GameState(cardStuff, GameState.GameMode.SET, new Player[] {alice, bob});
+        // as far as I can tell this test shouldn't start with these players anyway? and they're never set up
+        gameState = new GameState(cardStuff, GameState.GameMode.SET, new Player[] {/*alice, bob*/});
         presenter = new TestPresenter();
     }
 
