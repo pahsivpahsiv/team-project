@@ -2,7 +2,7 @@
   <defs>
     <pattern id="stripes" patternUnits="userSpaceOnUse"
              width="12" height="12" patternTransform="rotate(45)">
-      <rect width="12" height="12" fill="#FFFFFF"/>
+      <rect width="12" height="12" fill="none"/>
       <rect width="4" height="12" fill="#000000"/>
     </pattern>
   </defs>
