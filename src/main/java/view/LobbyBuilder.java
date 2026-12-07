@@ -15,7 +15,6 @@ import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
 import javax.swing.*;
-import java.awt.Color;
 import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Map;
@@ -102,7 +101,6 @@ public class LobbyBuilder implements ISceneBuilder, LobbyViewModelListener {
         meowFact.setFont(meowFact.getFont().deriveFont(22f));
         meowFact.setOpaque(true);
         meowFact.setBackground(SetPalette.cardFace());
-        meowFact.setForeground(Color.BLACK); // the card face is light in both themes
         meowFact.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(SetPalette.CARD_EDGE, 2),
                 BorderFactory.createEmptyBorder(16, 24, 16, 24)));
