@@ -147,4 +147,33 @@ class GameStateTest {
         assertThrows(NullPointerException.class,
                 () -> game.setMode(null));
     }
+
+    @Test
+    void testAddPlayer() {
+        GameState game = createGame();
+        Player player = new Player("dave", 4);
+        game.addPlayer(player);
+        assertTrue(game.getPlayers().contains(player));
+        assertThrows(IllegalArgumentException.class, () -> game.addPlayer(player));
+    }
+
+    @Test
+    void testRemovePlayer() {
+        GameState game = createGame();
+        Player player = new Player("dave", 4);
+        game.addPlayer(player);
+        game.removePlayer(4);
+        assertEquals(3, game.getPlayers().size());
+        assertFalse(game.getPlayers().contains(player));
+    }
+
+    @Test
+    void testChangePlayerMode() {
+        GameState game = createGame();
+        game.setPlayerMode(GameState.PlayerMode.SINGLE);
+        assertEquals(GameState.PlayerMode.SINGLE, game.getPlayerMode());
+
+        game.setPlayerMode(GameState.PlayerMode.MULTI);
+        assertEquals(GameState.PlayerMode.MULTI, game.getPlayerMode());
+    }
 }

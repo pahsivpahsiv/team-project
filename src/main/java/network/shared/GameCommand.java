@@ -35,7 +35,7 @@ public record GameCommand(Runnable runnable, NetworkMessage inputData,
      */
     @Override
     public int compareTo(@NotNull Delayed o) {
-        long diff = this.getDelay(TimeUnit.MILLISECONDS) - o.getDelay(TimeUnit.MILLISECONDS);
-        return (int) diff;
+        return Long.compare(this.getDelay(TimeUnit.MILLISECONDS),
+                o.getDelay(TimeUnit.MILLISECONDS));
     }
 }

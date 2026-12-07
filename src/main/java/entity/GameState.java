@@ -19,6 +19,11 @@ public class GameState {
         GHOST_SET
     }
 
+    public enum PlayerMode {
+        SINGLE,
+        MULTI
+    }
+
     private long time;
     private CardStuff cardStuff;
     private GameStatus status;
@@ -40,6 +45,7 @@ public class GameState {
             hashPlayers.put(player.getId(), player);
         }
         this.players = hashPlayers;
+        this.playerMode = PlayerMode.SINGLE;
     }
 
     public long getTime() {
@@ -74,21 +80,8 @@ public class GameState {
         return mode;
     }
 
-    public enum PlayerMode {
-        SINGLE_PLAYER,
-        MULTIPLAYER
-    }
-
     public void setMode(GameMode mode) {
         this.mode = Objects.requireNonNull(mode);
-    }
-
-    public PlayerMode getPlayerMode() {
-        return playerMode;
-    }
-
-    public void setPlayerMode(PlayerMode playerMode) {
-        this.playerMode = Objects.requireNonNull(playerMode);
     }
 
     public Player getPlayer(int id) {
@@ -98,5 +91,25 @@ public class GameState {
     //Returns every player in this game, in no particular order.
     public ArrayList<Player> getPlayers() {
         return new ArrayList<>(this.players.values());
+    }
+
+    public PlayerMode getPlayerMode() {
+        return playerMode;
+    }
+
+    public void setPlayerMode(PlayerMode playerMode) {
+        this.playerMode = playerMode;
+    }
+
+    public void addPlayer(Player player) {
+        if (players.containsKey(player.getId())) {
+            throw new IllegalArgumentException(
+                    "Two players cannot have the same id");
+        }
+        players.put(player.getId(), player);
+    }
+
+    public void removePlayer(int id) {
+        players.remove(id);
     }
 }
