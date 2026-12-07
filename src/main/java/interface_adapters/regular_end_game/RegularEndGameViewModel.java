@@ -26,6 +26,10 @@ public class RegularEndGameViewModel {
         listeners.add(listener);
     }
 
+    public void removeListener(RegularEndGameViewModelListener listener) {
+        listeners.remove(listener);
+    }
+
     public void notifyStateChanged() {
         for (RegularEndGameViewModelListener listener : listeners) {
             listener.stateChanged();

@@ -3,12 +3,15 @@ package view;
 import interface_adapters.board.BoardState;
 import interface_adapters.board.BoardViewModel;
 import interface_adapters.board.BoardViewModelListener;
+import interface_adapters.end_game.EndGameController;
 import interface_adapters.no_sets.NoSetsClientController;
 import interface_adapters.set_check.SetCheckClientController;
 import interface_adapters.pause_game.PauseGameClientController;
 import ui.MGHelpers;
 import ui.animation.TheForce;
+import ui.components.MGButtonPopup;
 import ui.components.MGSetCard;
+import ui.layout.PopupLayer;
 import ui.layout.UIPartition;
 import ui.layout.UIPartitionConstants;
 
@@ -29,15 +32,18 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
     private final SetCheckClientController setCheckController;
     private final NoSetsClientController noSetsController;
     private final PauseGameClientController pauseController;
+    private final EndGameController endGameController;
 
     public GameBuilder(BoardViewModel viewModel,
                        SetCheckClientController setCheckController,
                        NoSetsClientController noSetsController,
-                       PauseGameClientController pauseController) {
+                       PauseGameClientController pauseController,
+                       EndGameController endGameController) {
         this.viewModel = viewModel;
         this.setCheckController = setCheckController;
         this.noSetsController = noSetsController;
         this.pauseController = pauseController;
+        this.endGameController = endGameController;
     }
 
     @Override
@@ -53,6 +59,9 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
     @Override
     public void onExit() {
         viewModel.removeListener(this);
+        if (clockTicker != null) clockTicker.stop();
+        closePopup();
+        hidePauseOverlay();
     }
 
     private JPanel mainPanel = new JPanel();
@@ -180,7 +189,14 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
                 if (!resolvingSet && overlapsSelection(state.getLastCards())) resetSelection();
                 if (!resolvingSet) applyField(fieldMap); // otherwise applied after my own outcome
             }
-            case PAUSED, RESUMED -> { /* TODO: IMPLEMENTATION TASK - add a gray-out pause in this class (see MGPopupDialog's use)*/ }
+            case PAUSED -> {
+                pauseClock();
+                showPauseOverlay();
+            }
+            case RESUMED -> {
+                resumeClock();
+                hidePauseOverlay();
+            }
             default -> { }
         }
     }
@@ -281,12 +297,68 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
         return resolvingSet && selectedCards.containsKey(card);
     }
 
-    public GameBuilder addPlayerInfo() {
-        // TODO: implement
+    private JLabel timerLabel;
+    private javax.swing.Timer clockTicker;
+    private long startNanos;
+    private long pausedNanos;
+    private long pauseStartedNanos = -1;
+
+    public GameBuilder addTimer() {
+        timerLabel = new JLabel("0:00");
+        timerLabel.setFont(timerLabel.getFont().deriveFont(Font.BOLD, 18f));
+        screenRegions.get(N.getCode()).add(timerLabel);
+
+        startNanos = System.nanoTime();
+        pausedNanos = 0;
+        pauseStartedNanos = -1;
+
+        clockTicker = new javax.swing.Timer(250, e -> timerLabel.setText(formatElapsed()));
+        clockTicker.start();
         return this;
     }
 
-    public GameBuilder addTimer() {
+    private void pauseClock() {
+        if (pauseStartedNanos < 0) pauseStartedNanos = System.nanoTime();
+    }
+
+    private void resumeClock() {
+        if (pauseStartedNanos >= 0) {
+            pausedNanos += System.nanoTime() - pauseStartedNanos;
+            pauseStartedNanos = -1;
+        }
+    }
+
+    private String formatElapsed() {
+        long now = pauseStartedNanos >= 0 ? pauseStartedNanos : System.nanoTime();
+        long seconds = (now - startNanos - pausedNanos) / 1_000_000_000L;
+        return String.format("%d:%02d", seconds / 60, seconds % 60);
+    }
+
+    /**
+     * Grays out the board while the game is paused. Resume only asks the server; the overlay closes on the
+     * RESUMED event, so it closes for every player at once.
+     */
+     private PopupLayer pauseOverlay;
+
+    private void showPauseOverlay() {
+        if (pauseOverlay != null) return;
+        closePopup();
+        pauseOverlay = PopupLayer.open(mainPanel);
+        new MGButtonPopup().graft(pauseOverlay.content(), MGHelpers.construct(new MGButtonPopup.Params(), p -> {
+            p.titleText = "Paused";
+            p.messageText = "The game has been paused.";
+            p.buttons.put("Resume", MGHelpers.asAction(pauseController::resume));
+        }));
+    }
+
+    private void hidePauseOverlay() {
+        if (pauseOverlay != null) {
+            pauseOverlay.close();
+            pauseOverlay = null;
+        }
+    }
+
+    public GameBuilder addPlayerInfo() {
         // TODO: implement
         return this;
     }
@@ -308,6 +380,34 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
         return this;
     }
 
+    private PopupLayer openPopup;
+
+    public GameBuilder addEndGameButton() {
+        JButton endGame = new JButton("End Game");
+        endGame.addActionListener(e -> {
+            if (openPopup != null) return; // already asking
+            openPopup = PopupLayer.open(mainPanel);
+            new MGButtonPopup().graft(openPopup.content(), MGHelpers.construct(new MGButtonPopup.Params(), p -> {
+                p.titleText = "End Game";
+                p.messageText = "End the game for everyone?";
+                p.buttons.put("End Game", MGHelpers.asAction(() -> {
+                    closePopup();
+                    endGameController.endGame(viewModel.getState().getPlayerId());
+                }));
+                p.buttons.put("Cancel", MGHelpers.asAction(this::closePopup));
+            }));
+        });
+        screenRegions.get(NE.getCode()).add(endGame);
+        return this;
+    }
+
+    private void closePopup() {
+        if (openPopup != null) {
+            openPopup.close();
+            openPopup = null;
+        }
+    }
+
     @Override
     public JPanel build() {
         return mainPanel;
@@ -323,6 +423,7 @@ public class GameBuilder implements ISceneBuilder, BoardViewModelListener {
                 .addTimer()
                 .addPauseButton()
                 .addNoSetsButton()
+                .addEndGameButton()
                 .build();
     }
 }
