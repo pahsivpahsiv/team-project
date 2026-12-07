@@ -1,6 +1,8 @@
 package network.shared;
 
 import network.messages.NetworkRequest;
+import network.server.outputs.ServerBroadcasterManager;
+import network.server.outputs.ServerOutputBoundary;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.concurrent.BlockingQueue;
@@ -21,12 +23,15 @@ import java.util.concurrent.DelayQueue;
 public class GameQueue implements Runnable {
     private final BlockingQueue<GameCommand> queue;
     private final CommandFactory commandFactory;
-    private final ObjectMapper mapper;
+    private final ServerBroadcasterManager broadcastManager;
 
-    public GameQueue(CommandFactory commandFactory, BlockingQueue<GameCommand> implementation) {
-        this.mapper = new ObjectMapper();
+    public GameQueue(CommandFactory commandFactory, BlockingQueue<GameCommand> implementation, ServerBroadcasterManager broadcastManager) {
+        this.broadcastManager = broadcastManager;
         this.commandFactory = commandFactory;
-        this.queue = new DelayQueue<>();
+        this.queue = implementation;
+    }
+    public GameQueue(CommandFactory commandFactory, BlockingQueue<GameCommand> implementation) {
+        this(commandFactory, implementation, null);
     }
 
     /**
@@ -52,6 +57,9 @@ public class GameQueue implements Runnable {
      */
     private void process(GameCommand command){
         System.out.println("(GameQueue) Processing command!");
+        if (broadcastManager != null){
+            broadcastManager.setCurrentMessageType(command.type());
+        }
         command.run();
         System.out.println("(GameQueue) Command complete!");
     }
@@ -59,10 +67,8 @@ public class GameQueue implements Runnable {
     /**
      * Converts incoming message into NetworkRequest and then GameCommand, then adds it to queue.
      *
-     * @param message JSON representation of the NetworkRequest object.
      */
-    public void incomingMessage(String message, int playerId) {
-        NetworkRequest request = mapper.readValue(message, NetworkRequest.class);
+    public void incomingMessage(NetworkRequest request, int playerId) {
         System.out.println("(GameQueue) Parsing new request!");
         GameCommand command = commandFactory.convert(request, playerId);
         queue.offer(command);

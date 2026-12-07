@@ -1,5 +1,6 @@
 package view;
 
+import interface_adapters.set_username.SetUsernameController;
 import interface_adapters.set_username.SetUsernameState;
 import interface_adapters.set_username.SetUsernameViewModel;
 import interface_adapters.set_username.SetUsernameViewModelListener;

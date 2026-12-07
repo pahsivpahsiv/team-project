@@ -24,6 +24,7 @@ public abstract class SocketReceiver implements Runnable {
     public void run() {
         try {
             String message;
+            handshake(in.readLine());
             while ((message = in.readLine()) != null) {
                 // readLine() returns null when connection terminates, otherwise blocks until input
                 send(message);
@@ -39,5 +40,6 @@ public abstract class SocketReceiver implements Runnable {
         }
     }
     protected abstract void send(String message);
+    protected abstract void handshake(String message);
 
 }

@@ -9,8 +9,7 @@ import java.io.PrintWriter;
 import java.net.Socket;
 
 /**
- * DONE: Implement this class. See SocketReceiver and ClientSocketBroadcaster.
- * Check whether this should be
+ *
  */
 public class SocketBroadcaster {
 
@@ -27,6 +26,16 @@ public class SocketBroadcaster {
 
     public boolean send(NetworkRequest message){
         out.println(mapper.writeValueAsString(message));
+        return !out.checkError();
+    }
+
+    /**
+     * Used for handshake.
+     * @param message
+     * @return
+     */
+    public boolean send(String message){
+        out.println(message);
         return !out.checkError();
     }
     public void close() throws IOException {

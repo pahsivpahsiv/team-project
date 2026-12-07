@@ -7,7 +7,7 @@ import java.net.Socket;
 
 /**
  * Implements SocketBroadcaster. Sends messages to client.
- * TODO: Implement this class.
+ * Needs to send a handshake when initialized.
  */
 public class ServerSocketBroadcaster extends SocketBroadcaster {
     public ServerSocketBroadcaster(Socket socket) throws IOException {
